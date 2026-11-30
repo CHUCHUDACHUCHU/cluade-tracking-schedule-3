@@ -1,9 +1,9 @@
 {
- "date": "2026-11-28",
- "A": 197,
- "B_waiting": 2731,
- "fetched": 466,
- "fetched_A": 197,
+ "date": "2026-11-30",
+ "A": 220,
+ "B_waiting": 2708,
+ "fetched": 363,
+ "fetched_A": 220,
  "failed": 17,
  "failed_sample": [
   "ACCV",
