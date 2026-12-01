@@ -1,8 +1,8 @@
 {
- "date": "2026-11-30",
+ "date": "2026-12-01",
  "A": 220,
  "B_waiting": 2708,
- "fetched": 363,
+ "fetched": 422,
  "fetched_A": 220,
  "failed": 17,
  "failed_sample": [
