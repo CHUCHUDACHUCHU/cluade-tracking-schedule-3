@@ -1,10 +1,10 @@
 {
- "date": "2026-12-01",
+ "date": "2026-12-02",
  "A": 220,
  "B_waiting": 2708,
- "fetched": 422,
+ "fetched": 446,
  "fetched_A": 220,
- "failed": 17,
+ "failed": 18,
  "failed_sample": [
   "ACCV",
   "DMLP",
@@ -22,12 +22,13 @@
   "UAN",
   "VALU",
   "XMAX",
-  "CIX"
+  "CIX",
+  "TCI"
  ],
  "stopped": "시간 예산",
  "coverage": 2920,
  "universe": 2959,
  "coverage_pct": 98.7,
  "save_errors": [],
- "minutes": 30.0
+ "minutes": 30.1
 }

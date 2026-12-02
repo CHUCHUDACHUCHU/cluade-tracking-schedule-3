@@ -13,7 +13,7 @@
   "CBSH"
  ],
  "intraday_filled": {},
- "new_rows": 56992,
+ "new_rows": 56915,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -23,13 +23,13 @@
   "sp500": 245,
   "sp600": 33
  },
- "as_of": "2026-12-01",
+ "as_of": "2026-12-02",
  "universe": 2632,
  "core": 58,
  "screen_rows": 2959,
- "store_rows": 2145335,
+ "store_rows": 2148008,
  "store_tickers": 2975,
  "store_from": "2023-11-10",
- "seconds": 227,
+ "seconds": 203,
  "missing_count": 2
 }
