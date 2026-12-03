@@ -5,15 +5,13 @@
   "ACA",
   "CWEN-A"
  ],
- "backfilled": 12,
+ "backfilled": 11,
  "backfill_failed": [
   "CWEN-A"
  ],
- "split_refetched": [
-  "CBSH"
- ],
+ "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 56915,
+ "new_rows": 56142,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -23,13 +21,13 @@
   "sp500": 245,
   "sp600": 33
  },
- "as_of": "2026-12-02",
+ "as_of": "2026-12-03",
  "universe": 2632,
  "core": 58,
  "screen_rows": 2959,
- "store_rows": 2148008,
+ "store_rows": 2150682,
  "store_tickers": 2975,
  "store_from": "2023-11-10",
- "seconds": 203,
+ "seconds": 197,
  "missing_count": 2
 }
