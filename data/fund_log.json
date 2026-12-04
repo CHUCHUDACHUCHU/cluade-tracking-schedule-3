@@ -1,10 +1,10 @@
 {
- "date": "2026-12-03",
- "A": 213,
- "B_waiting": 2715,
- "fetched": 444,
- "fetched_A": 213,
- "failed": 18,
+ "date": "2026-12-04",
+ "A": 207,
+ "B_waiting": 2721,
+ "fetched": 415,
+ "fetched_A": 207,
+ "failed": 19,
  "failed_sample": [
   "ACCV",
   "DMLP",
@@ -23,7 +23,8 @@
   "VALU",
   "XMAX",
   "CIX",
-  "TCI"
+  "TCI",
+  "ASA"
  ],
  "stopped": "시간 예산",
  "coverage": 2920,

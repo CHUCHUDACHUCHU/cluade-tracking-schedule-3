@@ -9,9 +9,11 @@
  "backfill_failed": [
   "CWEN-A"
  ],
- "split_refetched": [],
+ "split_refetched": [
+  "SDHC"
+ ],
  "intraday_filled": {},
- "new_rows": 56142,
+ "new_rows": 56844,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -21,13 +23,13 @@
   "sp500": 245,
   "sp600": 33
  },
- "as_of": "2026-12-03",
+ "as_of": "2026-12-04",
  "universe": 2632,
  "core": 58,
  "screen_rows": 2959,
- "store_rows": 2150682,
+ "store_rows": 2153357,
  "store_tickers": 2975,
  "store_from": "2023-11-10",
- "seconds": 197,
+ "seconds": 253,
  "missing_count": 2
 }
