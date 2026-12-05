@@ -1,35 +1,36 @@
 {
- "requested": 2690,
- "received": 2688,
+ "requested": 2709,
+ "received": 2707,
  "missing": [
   "ACA",
   "CWEN-A"
  ],
- "backfilled": 11,
+ "backfilled": 25,
  "backfill_failed": [
   "CWEN-A"
  ],
- "split_refetched": [
-  "SDHC"
- ],
+ "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 56844,
+ "new_rows": 65013,
  "validate_errors": [],
- "universe_errors": [],
+ "universe_errors": [
+  "r2000: StopIteration: ",
+  "rmid: StopIteration: "
+ ],
  "universe_sources": {
-  "nasdaq_smid": 1547,
-  "nasdaq_smid+sp600": 570,
-  "nasdaq_smid+sp500": 258,
-  "sp500": 245,
-  "sp600": 33
+  "nasdaq_smid": 1566,
+  "nasdaq_smid+sp600": 568,
+  "nasdaq_smid+sp500": 252,
+  "sp500": 251,
+  "sp600": 35
  },
  "as_of": "2026-12-04",
- "universe": 2632,
+ "universe": 2651,
  "core": 58,
- "screen_rows": 2959,
- "store_rows": 2153357,
- "store_tickers": 2975,
+ "screen_rows": 2975,
+ "store_rows": 2162323,
+ "store_tickers": 2990,
  "store_from": "2023-11-10",
- "seconds": 253,
+ "seconds": 281,
  "missing_count": 2
 }
