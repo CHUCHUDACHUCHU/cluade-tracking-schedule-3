@@ -1,5 +1,6 @@
 """뉴 REV ② 종목 엔진 (v1, 2026-12-07) — 후보 15 · TOP5 · 하루 만에 뒤집히지 않는 상태 관리.
 
+nr-v1.1(2026-12-07): 추정치 변화를 주가 대비로, 30일 상향 0명이면 오름분 0, 섹터는 Yahoo 기준, 펀더멘털 7일 넘으면 '데이터 오래됨'(매수 대신 관찰).
 점수(0~100 + 섹터 가감) = REV 70 + 실적 15 + 모멘텀 15  (2026-12-07 시험: 2013~2026 주간, 혼합 'C')
   REV   = 내년 EPS 추정치 30일 변화 30% · 90일 변화 30% · 30일 상향−하향 비율 20% · 90일 목표가 상향−하향 비율 10% · 90일 등급 상향−하향 10%
   실적  = 직전 서프라이즈 50% · 최근 4분기 상회 횟수 50%
@@ -29,18 +30,25 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import themes_of, SECTORS  # noqa: E402
 
 ROWS, DATA, STORE, MKT, OUT = sys.argv[1:6]
-VERSION = "nr-v1"
+VERSION = "nr-v1.1"
 N_LIST, N_TOP, IN_RANK, OUT_RANK, OUT_DAYS = 15, 5, 12, 30, 5
 CAP_LIST, CAP_TOP = 4, 2   # 한 섹터 최대: 후보 15 안 4개, TOP5 안 2개
 TOP_IN, TOP_FILL, TOP_OUT_RANK, TOP_OUT_DAYS = 5, 8, 10, 3
 
-rows = json.load(open(ROWS))["results"]
+import re
+UNMD = lambda s: re.sub(r'\\([\\`*_{}\[\]()#+\-.!|~<>])', r'\1', s) if isinstance(s, str) else s   # Notion view 조회의 마크다운 이스케이프(\{ \_ 등) 되돌리기
+rows = [{k: UNMD(v) for k, v in r.items()} for r in json.load(open(ROWS))["results"]]
 mk = json.load(open(MKT))
 sc = pd.read_csv(f"{DATA}/screen.csv")
-fu = pd.read_parquet(f"{STORE}/fundamentals.parquet", columns=["ticker", "fetched", "quote_type"])
+fu = pd.read_parquet(f"{STORE}/fundamentals.parquet", columns=["ticker", "fetched", "quote_type", "yf_sector", "eps_est_1y"])
 D = mk["asof"]
 Dd = date.fromisoformat(D)
 sc = sc.merge(fu, on="ticker", how="left")
+# 섹터 바로잡기: 목록 출처의 섹터가 Yahoo 섹터와 다르면 Yahoo 기준(예: PRCH 보험인데 XLK, PAYC 소프트웨어인데 XLI)
+YF2ETF = {"Technology": "XLK", "Communication Services": "XLC", "Consumer Cyclical": "XLY", "Consumer Defensive": "XLP",
+          "Energy": "XLE", "Financial Services": "XLF", "Healthcare": "XLV", "Industrials": "XLI", "Basic Materials": "XLB",
+          "Real Estate": "XLRE", "Utilities": "XLU"}
+sc["sector_etf"] = sc["yf_sector"].map(YF2ETF).fillna(sc["sector_etf"])
 sc["fund_age"] = (pd.Timestamp(D) - pd.to_datetime(sc["fetched"], errors="coerce")).dt.days
 ETFS = {e for _, e in SECTORS} | {"SPY", "KRW=X", "RSP", "IWM", "EEM", "HYG", "LQD", "SHY", "IEF", "TLT", "UUP", "GLD", "USO", "CPER", "VIXY"}
 sec_info = {s["etf"]: s for s in mk["sectors"]}
@@ -60,7 +68,18 @@ f = lambda c: u[c].fillna(0)
 u["rev_net30"] = (f("rev_1y_up30") - f("rev_1y_down30")) / (f("rev_1y_up30") + f("rev_1y_down30") + 2)
 u["pt_net90"] = (f("pt_raise_90d") - f("pt_cut_90d")) / (f("pt_raise_90d") + f("pt_cut_90d") + 2)
 u["ud_net90"] = f("upgrade_90d") - f("downgrade_90d")
-u["REV"] = (0.3 * pr(u.eps_1y_chg_30d_pct.clip(-50, 50)) + 0.3 * pr(u.eps_1y_chg_90d_pct.fillna(0).clip(-80, 80))
+# 추정치 변화는 '주가 대비'로 잰다(nr-v1.1, 2026-12-07 사용자 승인): EPS가 0에 가까운 회사의 변화율 착시를 없앰.
+#   변화량 = 지금 내년 EPS − 30(90)일 전 내년 EPS, 점수 = 변화량 ÷ 주가 × 100(이익수익률 변화, %p)
+#   30일 상향 애널리스트가 0명인데 추정치가 오른 경우(애널리스트 구성 변화 등 데이터 착시)는 오름분을 0으로 봄.
+def _px_chg(chg):
+    prior = u.eps_est_1y / (1 + chg / 100)
+    return ((u.eps_est_1y - prior) / u.close * 100).where(u.eps_est_1y.notna() & chg.notna())
+no_up = (f("rev_1y_up30") < 1)
+c30 = u.eps_1y_chg_30d_pct.where(~(no_up & (u.eps_1y_chg_30d_pct > 0)), 0.0)
+c90 = u.eps_1y_chg_90d_pct.fillna(0).where(~(no_up & (u.eps_1y_chg_90d_pct.fillna(0) > 0)), 0.0)
+u["rev_px30"] = _px_chg(c30).fillna(0).clip(-5, 5)
+u["rev_px90"] = _px_chg(c90).fillna(0).clip(-8, 8)
+u["REV"] = (0.3 * pr(u.rev_px30) + 0.3 * pr(u.rev_px90)
             + 0.2 * pr(u.rev_net30) + 0.1 * pr(u.pt_net90) + 0.1 * pr(u.ud_net90))
 u["EARN"] = 0.5 * pr(u.last_surprise_pct.fillna(u.last_surprise_pct.median()).clip(-50, 50)) + 0.5 * pr(u.beats_4q.fillna(2))
 u["MOM"] = pr(u.ret_6m_ex1m_pct.fillna(0))
@@ -223,7 +242,7 @@ def flags_of(t):
         fl.append("섹터 후퇴")
     if nz(spy_rs21.get(str(r.sector_etf))) and spy_rs21[str(r.sector_etf)] > 3:
         fl.append("추격 주의")
-    if nz(r.fund_age) and r.fund_age > 14:
+    if nz(r.fund_age) and r.fund_age > 7:
         fl.append("데이터 오래됨")
     if r.close < r.sma50:
         fl.append("50일선 아래")
@@ -240,6 +259,8 @@ def action(st, fl):
     if st == "🟢 TOP5":
         if "실적 임박" in fl:
             return "⏸ 실적 후"
+        if "데이터 오래됨" in fl:
+            return "👀 관찰"
         if {"과열", "추격 주의", "50일선 아래", "목표가 넘음"} & set(fl):
             return "⏳ 눌림 대기"
         return "✅ 매수 가능"

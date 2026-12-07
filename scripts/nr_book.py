@@ -21,9 +21,18 @@ import numpy as np, pandas as pd
 
 BOOK, RANK, MKT, DATA, STORE, OUT = sys.argv[1:7]
 PRINCIPAL = float(sys.argv[7]) if len(sys.argv) > 7 else 1_600_000
+HOLI = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
+        "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"]   # NYSE 휴장일(주문 유효 기한 계산용)
+bday = lambda d, n: pd.bdate_range(d, periods=n + 12, freq="C", holidays=HOLI)[n].date().isoformat()
 SLOTS, MAX_N, MAX_NEW, COOL, CASH_BUF, REB_BAND, LIMIT_DAYS = 6, 8, 2, 10, 0.02, 0.03, 5
 
+import re
+UNMD = lambda s: re.sub(r'\\([\\`*_{}\[\]()#+\-.!|~<>])', r'\1', s) if isinstance(s, str) else s   # Notion view 조회의 마크다운 이스케이프 되돌리기
+clean = lambda rows: [{k: UNMD(v) for k, v in r.items()} for r in rows]
 bk = json.load(open(BOOK)); rk = json.load(open(RANK)); mk = json.load(open(MKT))
+bk = {k: clean(v) for k, v in bk.items()}
+if "results" in rk:
+    rk["results"] = clean(rk["results"])
 sc = pd.read_csv(f"{DATA}/screen.csv").set_index("ticker")
 D = mk["asof"]
 o = pd.read_parquet(f"{STORE}/ohlcv.parquet", columns=["date", "ticker", "open", "low", "close"])
@@ -48,6 +57,9 @@ else:                    # nr_rank.py 결과(plan) 직접
     for x in rk["updates"] + rk["creates"]:
         p = x.get("properties", x); t = x.get("티커") or p.get("티커")
         rank_rows[t] = p
+
+if not any(r.get("상태") in ("🟢 TOP5", "🔵 후보", "🟡 탈락 경고") for r in rank_rows.values()):
+    sys.exit("② 후보가 0행 — ② 읽기 실패 의심(보유 종목을 잘못 팔지 않도록 중단)")
 
 fills = sorted(bk.get("fills", []), key=lambda r: (r.get("date:체결일:start") or "", r.get("기록") or ""))
 real = any(r.get("구분") == "입금" and "가상" not in (r.get("메모") or "") for r in fills)
@@ -141,11 +153,17 @@ bal = sorted(bk.get("balance", []), key=lambda r: r.get("date:기준일:start") 
 peak = max([num(r.get("총평가(원)")) for r in bal if (r.get("date:기준일:start") or "") < D] + [E * FX])
 dd = (E * FX / peak - 1) * 100 if peak else 0
 ret_krw = (E * FX / dep_krw - 1) * 100 if dep_krw else 0
-spy_since = None
+spy_since = spy_since_usd = None
+dep_usd = sum((num(f.get("체결가(USD)")) or num(f.get("금액(원)")) / (num(f.get("적용 환율")) or FX)) * (1 if f.get("구분") == "입금" else -1)
+              for f in fills if f.get("구분") in ("입금", "출금"))
+ret_usd = (E / dep_usd - 1) * 100 if dep_usd else 0
 if first_dep:
     s = o[(o.ticker == "SPY") & (o.date >= first_dep)].sort_values("date")
     if len(s) >= 1:
-        spy_since = (float(s.close.iloc[-1]) / float(s.close.iloc[0]) - 1) * 100
+        fx0 = next((num(f.get("적용 환율")) for f in fills if f.get("구분") == "입금" and num(f.get("적용 환율"))), FX)
+        spy_usd = float(s.close.iloc[-1]) / float(s.close.iloc[0])
+        spy_since = (spy_usd * FX / fx0 - 1) * 100          # 원화 기준(계좌 수익률과 같은 잣대)
+        spy_since_usd = (spy_usd - 1) * 100
 if ret_krw <= -10:
     mult = 0.0
 
@@ -213,22 +231,29 @@ reserve = min(E * (1 - core), max(rev_target, slot * min(MAX_N, len(rev_hold) + 
 spy_target = max(E * core, E - reserve - E * CASH_BUF)
 spy_now = val.get("SPY", 0.0)
 spy_px = price("SPY")
-if abs(spy_target - spy_now) > E * REB_BAND or (spy_now == 0 and spy_target > E * 0.05):
+spy_pending = any(od.get("티커") == "SPY" and od.get("상태") == "대기" for od in bk.get("orders", [])) and \
+    not any(x.get("page_id") == pid(od["url"]) for od in bk.get("orders", []) if od.get("티커") == "SPY" for x in order_updates)
+if not spy_pending and abs(spy_target - spy_now) > E * REB_BAND or (spy_now == 0 and spy_target > E * 0.05):
     d = spy_target - spy_now
     orders.insert(0, dict(t="SPY", side="매수" if d > 0 else "매도", q=round(abs(d) / spy_px, 6), lim=None,
                           why=f"코어 리밸런스: 목표 {spy_target / E * 100:.0f}%(① 최소 {core * 100:.0f}%) · 현재 {spy_now / E * 100:.0f}%"))
 # 매도 먼저, 그다음 매수
 orders.sort(key=lambda x: 0 if x["side"] == "매도" else 1)
+# 같은 기준일 재실행(휴장일·데이터 미갱신): 이미 낸 주문이 대기 중이므로 새 주문을 내지 않음(SPY 중복 매수 방지)
+rerun = any((r.get("date:기준일:start") or "")[:10] == D for r in bal) or \
+        any((od.get("date:기준일:start") or "")[:10] == D for od in bk.get("orders", []))
+if rerun:
+    orders = []
 
 # ---------- Notion 행 ----------
 MD = D[5:].replace("-", "/")
-nxt = pd.bdate_range(D, periods=LIMIT_DAYS + 2)[LIMIT_DAYS + 1].date().isoformat()
+nxt = bday(D, LIMIT_DAYS + 1)
 for x in orders:
     pxx = x["lim"] or price(x["t"])
     order_creates.append({"기록": f"{MD} {x['side']} {x['t']}", "date:기준일:start": D, "date:기준일:is_datetime": 0, "티커": x["t"],
                           "주문": x["side"], "수량": round(x["q"], 6), "금액(USD)": r2(x["q"] * pxx), "금액(원)": r2(x["q"] * pxx * FX, 0),
                           "주문 방식": "지정가" if x["lim"] else "시장가(다음 개장)", "지정가(USD)": x["lim"],
-                          "date:유효 기한:start": nxt if x["lim"] else pd.bdate_range(D, periods=2)[1].date().isoformat(),
+                          "date:유효 기한:start": nxt if x["lim"] else bday(D, 1),
                           "date:유효 기한:is_datetime": 0, "이유": x["why"], "상태": "대기", "모드": mode})
 
 h_updates, h_creates = [], []
@@ -276,13 +301,16 @@ bal_update = next(({"page_id": pid(r["url"]), "properties": {k: v for k, v in ba
 # ---------- 알림 ----------
 L = [f"[뉴 REV ③] {D} ({mode}) 총 {E * FX:,.0f}원 · 수익 {ret_krw:+.2f}%" + (f" vs SPY(S&P500 지수) {spy_since:+.2f}%" if spy_since is not None else "")
      + f" · 최고 대비 {dd:+.1f}%",
+     f"달러 기준: 계좌 {ret_usd:+.2f}%" + (f" vs SPY {spy_since_usd:+.2f}%" if spy_since_usd is not None else "") + f" · 환율 {FX:,.2f}",
      f"구성: SPY 코어 {val.get('SPY', 0) / E * 100:.0f}% · REV {len(rev_hold)}종목 {rev_sum / E * 100:.0f}% · 현금 {cash / E * 100:.0f}%  (① {mk['thermo']}, 코어 최소 {core * 100:.0f}%)"]
 for t in sorted(rev_hold, key=lambda t: -signals[t]["ret"]):
     s = signals[t]
     L.append(f"  {t} {s['ret']:+.1f}% · 손절 {s['stop_px']:.2f}" + (f" → {s['sig']}" if s["sig"] != "유지" else ""))
 if any(f.get("구분") != "입금" for f in new_fills):
     L.append("가상 체결: " + ", ".join(f"{f.get('구분')} {f.get('티커') or ''} {f.get('수량') or ''}@{f.get('체결가(USD)') or ''}" for f in new_fills if f.get("구분") != "입금"))
-if orders:
+if rerun:
+    L.append("같은 기준일 재실행(휴장·데이터 미갱신) — 새 주문 없음, 기존 대기 주문 유지")
+elif orders:
     L.append("오늘 밤 주문:")
     for x in orders:
         pxx = x["lim"] or price(x["t"])
