@@ -1,10 +1,10 @@
 {
- "date": "2026-11-21",
- "A": 220,
- "B_waiting": 2697,
- "fetched": 463,
- "fetched_A": 220,
- "failed": 18,
+ "date": "2026-12-05",
+ "A": 205,
+ "B_waiting": 2739,
+ "fetched": 445,
+ "fetched_A": 205,
+ "failed": 21,
  "failed_sample": [
   "ACCV",
   "DMLP",
@@ -16,19 +16,22 @@
   "HIFS",
   "IPX",
   "NHC",
-  "OIG",
+  "OPTX",
+  "PUSA",
   "SEB",
   "TIPT",
   "TRST",
   "UAN",
   "VALU",
   "XMAX",
-  "YSWY"
+  "CIX",
+  "TCI",
+  "ASA"
  ],
  "stopped": "시간 예산",
- "coverage": 2907,
- "universe": 2948,
+ "coverage": 2934,
+ "universe": 2975,
  "coverage_pct": 98.6,
  "save_errors": [],
- "minutes": 30.0
+ "minutes": 30.1
 }
