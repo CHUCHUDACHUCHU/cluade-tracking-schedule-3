@@ -374,6 +374,11 @@ def choose(screen: pd.DataFrame, old: pd.DataFrame, core: list[str], top: int, t
     s["pre_rank"] = s["pre_score"].rank(ascending=False, method="first")
     etf_like = NON_STOCK
     A = [t for t in core if t in s.index and t not in etf_like]
+    # 뉴 REV(2026-12-07): ② 후보가 될 만한 종목(시총 20억 달러↑ 중 내년 EPS 추정치 30·90일 상향 상위 80)은 매일 갱신
+    if {"eps_1y_chg_30d_pct", "eps_1y_chg_90d_pct", "mcap_b"} <= set(s.columns):
+        rv = s[(s["mcap_b"].fillna(0) >= 2) & s["eps_1y_chg_30d_pct"].notna() & ~s.index.isin(list(etf_like))]
+        rsc = rv["eps_1y_chg_30d_pct"].rank(pct=True) + rv["eps_1y_chg_90d_pct"].fillna(0).rank(pct=True)
+        A += rsc.sort_values(ascending=False).head(80).index.tolist()
     A += s[s["pre_rank"] <= top].sort_values("pre_rank").index.tolist()
     if not old.empty:  # 실적 발표 전후(지난 실적 후 5일 이내, 다음 실적 3일 이내)
         o = old.set_index("ticker")
