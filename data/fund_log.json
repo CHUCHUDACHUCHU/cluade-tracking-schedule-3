@@ -1,9 +1,9 @@
 {
- "date": "2026-12-05",
- "A": 205,
- "B_waiting": 2739,
- "fetched": 445,
- "fetched_A": 205,
+ "date": "2026-12-07",
+ "A": 220,
+ "B_waiting": 2724,
+ "fetched": 376,
+ "fetched_A": 220,
  "failed": 21,
  "failed_sample": [
   "ACCV",
@@ -33,5 +33,5 @@
  "universe": 2975,
  "coverage_pct": 98.6,
  "save_errors": [],
- "minutes": 30.1
+ "minutes": 30.0
 }
