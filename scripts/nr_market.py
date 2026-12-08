@@ -38,7 +38,7 @@ def pctile(s, look=400):
 credit = (PX["HYG"] / PX["IEF"]).pct_change(20)
 breadth_rs = (PX["RSP"] / PX["SPY"]).pct_change(20)
 vix5 = PX["VIXY"].pct_change(5) if "VIXY" in PX else None
-st = liquid(sc[~sc.ticker.isin({e for _, e in SECTORS} | {"SPY", "KRW=X"})])
+st = liquid(sc[~sc.ticker.isin({e for _, e in SECTORS} | {"SPY", "QQQ", "KRW=X"})])
 st = st[st["vs_sma200_pct"].notna()]
 b200 = float((st["vs_sma200_pct"] > 0).mean() * 100)
 b50 = float((st["vs_sma50_pct"] > 0).mean() * 100)
@@ -84,6 +84,16 @@ else:
     regime = "박스권(방향 탐색)"
 regime_why = (f"SPY(S&P500 지수) 200일선 대비 {spy_vs200:+.1f}%, 50일선 {'위' if spy.iloc[-1] > sma50 else '아래'}, "
               f"200일선 기울기 {slope200:+.1f}%/월, 50일선 위 종목 {b50:.0f}%(10일 전 {b50_10:.0f}%)")
+
+# ---------- 참고: QQQ(나스닥100) — 판단(코어·배수·시장 성격)에는 쓰지 않음 (2026-12-08 추가) ----------
+qqq_vs200 = qqq_rs63 = None
+if "QQQ" in PX.columns and PX["QQQ"].notna().sum() >= 200:
+    q = PX["QQQ"]
+    qqq_vs200 = (float(q.iloc[-1]) / float(q.rolling(200).mean().iloc[-1]) - 1) * 100
+    rel = q / spy
+    qqq_rs63 = (float(rel.iloc[-1]) / float(rel.iloc[-64]) - 1) * 100
+    lead = "기술·성장주가 이끄는 장" if qqq_rs63 > 2 else ("넓게 퍼진 장(나스닥100 상대 약세)" if qqq_rs63 < -2 else "SPY와 비슷")
+    regime_why += f" · 참고: QQQ(나스닥100) 200일선 대비 {qqq_vs200:+.1f}%, 63일 SPY 대비 {qqq_rs63:+.1f}%p — {lead}"
 
 core = 0.50 if (thermo == "약세장" or spy_vs200 < 0) else (0.40 if thermo in ("과열", "순환") else 0.30)
 mult = 0.5 if thermo == "약세장" else (0.75 if thermo in ("과열", "순환") else 1.0)
@@ -150,7 +160,9 @@ out = dict(asof=D, regime=regime, regime_why=regime_why, thermo=thermo, thermo_n
            indicators=dict(spy=round(float(spy.iloc[-1]), 2), spy_vs200=round(spy_vs200, 2), spy_20d=round(spy20, 2),
                            breadth200=round(b200, 1), breadth50=round(b50, 1), breadth50_10d_ago=round(b50_10, 1),
                            credit_pctile=round(c_p), rsp_spy_pctile=round(br_p),
-                           vixy_5d=None if vix5 is None else round(float(vix5.iloc[-1]) * 100, 1)),
+                           vixy_5d=None if vix5 is None else round(float(vix5.iloc[-1]) * 100, 1),
+                           qqq_vs200=None if qqq_vs200 is None else round(qqq_vs200, 2),
+                           qqq_spy_rs63=None if qqq_rs63 is None else round(qqq_rs63, 2)),
            sectors=S[["sector", "etf", "cat", "tilt", "rs63", "rs21", "ret21", "vs200", "breadth", "d_breadth", "rev30", "up_share", "n", "why"]]
            .sort_values(["tilt", "rs63"], ascending=False).to_dict("records"),
            tilt={r.etf: int(r.tilt) for r in S.itertuples()})
