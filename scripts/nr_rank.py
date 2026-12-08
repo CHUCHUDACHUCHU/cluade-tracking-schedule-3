@@ -1,5 +1,7 @@
 """뉴 REV ② 종목 엔진 (v1, 2026-12-07) — 후보 15 · TOP5 · 하루 만에 뒤집히지 않는 상태 관리.
 
+nr-v1.2(2026-12-08): 대상 시총 20억→100억 달러↑, 애널리스트 3→10명↑ (2013~2026 주간 시험: 수익 비슷·위험 대비 수익↑·매매 −25%·하위 위험 감소).
+  200일선 조건·추정치 이상치 제외는 시험에서 모든 구간 손해라 넣지 않음.
 nr-v1.1(2026-12-07): 추정치 변화를 주가 대비로, 30일 상향 0명이면 오름분 0, 섹터는 Yahoo 기준, 펀더멘털 7일 넘으면 '데이터 오래됨'(매수 대신 관찰).
 점수(0~100 + 섹터 가감) = REV 70 + 실적 15 + 모멘텀 15  (2026-12-07 시험: 2013~2026 주간, 혼합 'C')
   REV   = 내년 EPS 추정치 30일 변화 30% · 90일 변화 30% · 30일 상향−하향 비율 20% · 90일 목표가 상향−하향 비율 10% · 90일 등급 상향−하향 10%
@@ -8,7 +10,7 @@ nr-v1.1(2026-12-07): 추정치 변화를 주가 대비로, 30일 상향 0명이�
   섹터  = ① 분류 가감(차기 대장 +3 · 현 대장 +1 · 의외 +1 · 차기 후퇴 −3)
   각 항목은 대상 종목 안의 백분위. 평활 점수 S = 0.5×오늘 + 0.5×어제 S (순위는 S로).
 
-대상: 주식 · 시총 20억 달러↑ · 20일 평균 거래대금 2천만 달러↑ · 주가 5달러↑ · 이력 120일↑ · 애널리스트 3명↑ · 펀더멘털 21일 이내.
+대상: 주식 · 시총 100억 달러↑(MCAP_MIN_B) · 20일 평균 거래대금 2천만 달러↑ · 주가 5달러↑ · 이력 120일↑ · 애널리스트 10명↑(N_ANALYST_MIN) · 펀더멘털 21일 이내.
 새로 들어오는 조건: 종가 > 50일선 · 30일 추정치 변화 > 0 (시험: 추세 조건이 낙폭을 줄임).
 
 상태(시험: 순위 30위 밖 2주 연속일 때만 빼야 수익 17.6% vs 바로 빼면 10.1%)
@@ -30,7 +32,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import themes_of, SECTORS  # noqa: E402
 
 ROWS, DATA, STORE, MKT, OUT = sys.argv[1:6]
-VERSION = "nr-v1.1"
+VERSION = "nr-v1.2"
+MCAP_MIN_B, N_ANALYST_MIN = 10, 10   # nr-v1.2: 대상 시총(십억 달러)·애널리스트 수 하한
 N_LIST, N_TOP, IN_RANK, OUT_RANK, OUT_DAYS = 15, 5, 12, 30, 5
 CAP_LIST, CAP_TOP = 4, 2   # 한 섹터 최대: 후보 15 안 4개, TOP5 안 2개
 TOP_IN, TOP_FILL, TOP_OUT_RANK, TOP_OUT_DAYS = 5, 8, 10, 3
@@ -59,9 +62,9 @@ def nz(x):
     return x is not None and not (isinstance(x, float) and math.isnan(x))
 
 
-u = sc[(~sc.ticker.isin(ETFS)) & (sc.quote_type.fillna("EQUITY") != "ETF") & (sc.mcap_b.fillna(0) >= 2)
+u = sc[(~sc.ticker.isin(ETFS)) & (sc.quote_type.fillna("EQUITY") != "ETF") & (sc.mcap_b.fillna(0) >= MCAP_MIN_B)
        & (sc.avg_dollar_vol_20d.fillna(0) >= 2e7) & (sc.close.fillna(0) >= 5) & (sc.history_days.fillna(0) >= 120)
-       & (sc.n_analysts.fillna(0) >= 3) & (sc.fund_age.fillna(999) <= 21) & sc.eps_1y_chg_30d_pct.notna()
+       & (sc.n_analysts.fillna(0) >= N_ANALYST_MIN) & (sc.fund_age.fillna(999) <= 21) & sc.eps_1y_chg_30d_pct.notna()
        & (~sc.stale.fillna(False).astype(bool))].copy()
 pr = lambda s: s.rank(pct=True) * 100
 f = lambda c: u[c].fillna(0)

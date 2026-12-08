@@ -42,6 +42,7 @@ TICKERS = ROOT / "tickers"
 PAUSE = 0.35            # 요청 사이 쉬는 시간(초)
 RL_STOP = 4             # 레이트 리밋 연속 횟수 → 그날 중단
 A_MAX = 220             # A 묶음 최대 종목 수
+REV_MCAP_B = 7          # nr-v1.2: 뉴 REV ② 대상(100억 달러↑) 근처 종목 우선 갱신 기준(십억 달러)
 FULL_EVERY_DAYS = 6     # 재무제표·실적 일정은 이 기간마다(또는 실적 전후) 다시 받음, 그 사이엔 가벼운 갱신
 NON_STOCK = {"SPY", "KRW=X", "XLF", "SMH", "GRID", "XLK", "XLI", "ITA", "IGV", "XLE", "IYZ", "XBI", "XLC", "PAVE",
              "XLV", "XLB", "KRE", "XLU", "XLY", "URA", "XLP", "XHB", "XLRE", "UUP", "GLD", "USO", "CPER", "EEM", "IWM", "RSP", "VIXY"}  # ETF·환율은 펀더멘털 없음
@@ -374,9 +375,10 @@ def choose(screen: pd.DataFrame, old: pd.DataFrame, core: list[str], top: int, t
     s["pre_rank"] = s["pre_score"].rank(ascending=False, method="first")
     etf_like = NON_STOCK
     A = [t for t in core if t in s.index and t not in etf_like]
-    # 뉴 REV(2026-12-07): ② 후보가 될 만한 종목(시총 20억 달러↑ 중 내년 EPS 추정치 30·90일 상향 상위 80)은 매일 갱신
+    # 뉴 REV(2026-12-07): ② 후보가 될 만한 종목(대상 시총 근처↑ 중 내년 EPS 추정치 30·90일 상향 상위 80)은 매일 갱신
+    # nr-v1.2(2026-12-08): ② 대상이 시총 100억 달러↑로 바뀌어 기준을 70억(경계 여유)으로
     if {"eps_1y_chg_30d_pct", "eps_1y_chg_90d_pct", "mcap_b"} <= set(s.columns):
-        rv = s[(s["mcap_b"].fillna(0) >= 2) & s["eps_1y_chg_30d_pct"].notna() & ~s.index.isin(list(etf_like))]
+        rv = s[(s["mcap_b"].fillna(0) >= REV_MCAP_B) & s["eps_1y_chg_30d_pct"].notna() & ~s.index.isin(list(etf_like))]
         rsc = rv["eps_1y_chg_30d_pct"].rank(pct=True) + rv["eps_1y_chg_90d_pct"].fillna(0).rank(pct=True)
         A += rsc.sort_values(ascending=False).head(80).index.tolist()
     A += s[s["pre_rank"] <= top].sort_values("pre_rank").index.tolist()
@@ -389,7 +391,10 @@ def choose(screen: pd.DataFrame, old: pd.DataFrame, core: list[str], top: int, t
     rest = [t for t in s.index if t not in set(A) and t not in etf_like and t != "KRW=X"]
     if not old.empty and "fetched" in old.columns:
         fa = old.set_index("ticker")["fetched"]
-        rest.sort(key=lambda t: (str(fa.get(t)) if t in fa.index and pd.notna(fa.get(t)) else "0000"))
+        # nr-v1.2: ② 대상(시총 70억↑) 종목을 먼저 순환 → 약 2~3일마다 갱신('데이터 오래됨' 방지), 나머지는 그 뒤
+        mc = s["mcap_b"] if "mcap_b" in s.columns else pd.Series(dtype=float)
+        rest.sort(key=lambda t: (0 if (t in mc.index and pd.notna(mc.get(t)) and mc.get(t) >= REV_MCAP_B) else 1,
+                                 str(fa.get(t)) if t in fa.index and pd.notna(fa.get(t)) else "0000"))
     return A, rest, s
 
 

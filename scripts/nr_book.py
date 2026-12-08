@@ -10,6 +10,7 @@
     매수 대상 = ② 🟢 TOP5 중 '✅ 매수 가능'(다음 개장 시장가) · '⏳ 눌림 대기'(지정가 = 종가 − 0.5×ATR, 5거래일). 보유 5개 미만이면 🔵 8위 안 무표시 종목도.
   매도: ① 손절 = 매수가 × (1 − ② 손절폭 12~20%), +1R(손절폭만큼 상승) 뒤로는 손절선을 매수가로 ② ② 🔴 탈락(근거 소멸·순위 이탈) 또는 후보에서 사라짐 → 전량
         ③ 수익 ≥ 2R 이면서 30일 추정치 정체(≤0) → 한 번 절반 익절.   (손절 폭은 결과에 거의 영향 없음 · 예민한 근거 소멸은 오히려 손해 — 시험)
+        ④ (nr-v1.2) 한 종목이 계좌의 15%를 넘으면 12%로 줄임 — 시험에서 한 종목이 계좌의 49%까지 커진 일(SNDK)이 있어 추가.
   SPY 리밸런스: 목표와 차이가 계좌의 3% 넘을 때만. 원금 대비 −10%↓면 REV 신규 중단.
 
 사용: python3 -I nr_book.py BOOK_JSON RANK_JSON(② DB SQL 결과 또는 nr_rank 결과) MARKET_JSON DATA_DIR STORE_DIR OUT_JSON [원금원]
@@ -25,6 +26,7 @@ HOLI = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2
         "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"]   # NYSE 휴장일(주문 유효 기한 계산용)
 bday = lambda d, n: pd.bdate_range(d, periods=n + 12, freq="C", holidays=HOLI)[n].date().isoformat()
 SLOTS, MAX_N, MAX_NEW, COOL, CASH_BUF, REB_BAND, LIMIT_DAYS = 6, 8, 2, 10, 0.02, 0.03, 5
+CAP_W, CAP_TO = 0.15, 0.12   # nr-v1.2: 종목당 비중 상한 15% → 넘으면 12%로 줄임
 
 import re
 UNMD = lambda s: re.sub(r'\\([\\`*_{}\[\]()#+\-.!|~<>])', r'\1', s) if isinstance(s, str) else s   # Notion view 조회의 마크다운 이스케이프 되돌리기
@@ -189,6 +191,8 @@ for t in rev_hold:
         sig, why, q = "전량 매도", f"② {st}: {rr.get('한 줄 판단', '')[:60]}", p["q"]
     elif not m.get("partial") and ret >= 2 * stp and "추정치 정체" in fl:
         sig, why, q = "절반 익절", f"+{ret:.1f}% ≥ 2R({2 * stp:.0f}%) · 추정치 정체", p["q"] / 2
+    elif c and E > 0 and val.get(t, 0.0) > CAP_W * E:
+        sig, why, q = "비중 축소", f"계좌의 {val[t] / E * 100:.0f}% > 상한 {CAP_W * 100:.0f}% → {CAP_TO * 100:.0f}%로", (val[t] - CAP_TO * E) / c
     elif st == "🟡 탈락 경고":
         why = f"② 탈락 경고 {rr.get('탈락 경고', '')} — 추가 매수 없음"
     signals[t] = dict(sig=sig, why=why, stop_px=stop_px, peak=pk, stop_pct=stp, ret=ret, entry=entry,
