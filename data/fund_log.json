@@ -1,8 +1,8 @@
 {
- "date": "2026-12-07",
+ "date": "2026-12-08",
  "A": 220,
- "B_waiting": 2724,
- "fetched": 376,
+ "B_waiting": 2725,
+ "fetched": 424,
  "fetched_A": 220,
  "failed": 21,
  "failed_sample": [
@@ -29,9 +29,9 @@
   "ASA"
  ],
  "stopped": "시간 예산",
- "coverage": 2934,
- "universe": 2975,
+ "coverage": 2935,
+ "universe": 2976,
  "coverage_pct": 98.6,
  "save_errors": [],
- "minutes": 30.0
+ "minutes": 30.1
 }
