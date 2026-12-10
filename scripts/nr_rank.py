@@ -1,5 +1,7 @@
 """뉴 REV ② 종목 엔진 (v1, 2026-12-07) — 후보 15 · TOP5 · 하루 만에 뒤집히지 않는 상태 관리.
 
+nr-v1.3(2026-12-10): 매수 판단 '🪑 빈자리 후보' 추가 — 🔵 후보 중 8위 안·주의 없음(③이 REV 5종목 미만일 때 빈자리 채움으로 사는 종목).
+  그동안 TOP5가 아닌 종목은 모두 '👀 관찰'로 표시돼 ③ 주문과 말이 어긋났음. 매수 대상 규칙 자체는 그대로.
 nr-v1.2(2026-12-08): 대상 시총 20억→100억 달러↑, 애널리스트 3→10명↑ (2013~2026 주간 시험: 수익 비슷·위험 대비 수익↑·매매 −25%·하위 위험 감소).
   200일선 조건·추정치 이상치 제외는 시험에서 모든 구간 손해라 넣지 않음.
 nr-v1.1(2026-12-07): 추정치 변화를 주가 대비로, 30일 상향 0명이면 오름분 0, 섹터는 Yahoo 기준, 펀더멘털 7일 넘으면 '데이터 오래됨'(매수 대신 관찰).
@@ -32,7 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import themes_of, SECTORS  # noqa: E402
 
 ROWS, DATA, STORE, MKT, OUT = sys.argv[1:6]
-VERSION = "nr-v1.2"
+VERSION = "nr-v1.3"
 MCAP_MIN_B, N_ANALYST_MIN = 10, 10   # nr-v1.2: 대상 시총(십억 달러)·애널리스트 수 하한
 N_LIST, N_TOP, IN_RANK, OUT_RANK, OUT_DAYS = 15, 5, 12, 30, 5
 CAP_LIST, CAP_TOP = 4, 2   # 한 섹터 최대: 후보 15 안 4개, TOP5 안 2개
@@ -254,7 +256,7 @@ def flags_of(t):
     return fl
 
 
-def action(st, fl):
+def action(st, fl, rank=None):
     if st == "🔴 탈락":
         return "⛔ 정리"
     if st == "🟡 탈락 경고":
@@ -267,6 +269,8 @@ def action(st, fl):
         if {"과열", "추격 주의", "50일선 아래", "목표가 넘음"} & set(fl):
             return "⏳ 눌림 대기"
         return "✅ 매수 가능"
+    if st == "🔵 후보" and rank is not None and rank <= TOP_FILL and not fl:
+        return "🪑 빈자리 후보"   # nr-v1.3: ③이 REV 5종목 미만이면 사는 종목(nr_book.py 빈자리 채움과 같은 조건)
     return "👀 관찰"
 
 
@@ -294,7 +298,7 @@ for t, v in sorted(new.items(), key=lambda kv: (order[kv[1]["st"]], kv[1]["m"].g
             f"추정치 30일 {r.eps_1y_chg_30d_pct:+.1f}%·90일 {r.eps_1y_chg_90d_pct:+.1f}% · 상향 {int(r.rev_1y_up30 or 0)}/하향 {int(r.rev_1y_down30 or 0)}"
             f" · 목표가 {r.target_upside_pct:+.0f}%" if nz(r.eps_1y_chg_90d_pct) and nz(r.target_upside_pct) else "")
         props = {
-            "상태": st, "매수 판단": action(st, fl), "순위": m.get("rank") if m.get("rank", 9999) < 9999 else None,
+            "상태": st, "매수 판단": action(st, fl, m.get("rank")), "순위": m.get("rank") if m.get("rank", 9999) < 9999 else None,
             "점수": r2(m.get("S"), 1), "오늘 점수": r2(U.loc[t, "R"], 1) if inU else None,
             "점수 5일 변화": r2(h[-1] - h[0], 1) if len(h) >= 2 else None,
             "REV 점수": r2(U.loc[t, "REV"], 0) if inU else None, "실적 점수": r2(U.loc[t, "EARN"], 0) if inU else None,

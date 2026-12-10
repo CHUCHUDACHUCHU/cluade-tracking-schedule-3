@@ -7,7 +7,7 @@
 규칙(시험 근거: 2026-12-07, 2013~2026 주간)
   자금: SPY 코어 ≥ 계좌 × ① core_share(0.30~0.50). REV 한도 = 계좌 × (1 − core_share). REV에 안 쓴 돈은 SPY로(현금 2% 남김).
   REV 종목: 한 자리 = REV 한도 ÷ 6, 최대 8종목, 하루 신규 최대 2종목, 신규 금액 × ① buy_mult. 매도 후 10일은 같은 종목 재매수 안 함.
-    매수 대상 = ② 🟢 TOP5 중 '✅ 매수 가능'(다음 개장 시장가) · '⏳ 눌림 대기'(지정가 = 종가 − 0.5×ATR, 5거래일). 보유 5개 미만이면 🔵 8위 안 무표시 종목도.
+    매수 대상 = ② 🟢 TOP5 중 '✅ 매수 가능'(다음 개장 시장가) · '⏳ 눌림 대기'(지정가 = 종가 − 0.5×ATR, 5거래일). 보유 5개 미만이면 🔵 8위 안 무표시 종목도(② 매수 판단 '🪑 빈자리 후보', 주문 이유 '빈자리 채움' — nr-v1.3).
   매도: ① 손절 = 매수가 × (1 − ② 손절폭 12~20%), +1R(손절폭만큼 상승) 뒤로는 손절선을 매수가로 ② ② 🔴 탈락(근거 소멸·순위 이탈) 또는 후보에서 사라짐 → 전량
         ③ 수익 ≥ 2R 이면서 30일 추정치 정체(≤0) → 한 번 절반 익절.   (손절 폭은 결과에 거의 영향 없음 · 예민한 근거 소멸은 오히려 손해 — 시험)
         ④ (nr-v1.2) 한 종목이 계좌의 15%를 넘으면 12%로 줄임 — 시험에서 한 종목이 계좌의 49%까지 커진 일(SNDK)이 있어 추가.
@@ -208,9 +208,12 @@ room = E * (1 - core) - rev_val_after
 pending = {od.get("티커") for od in bk.get("orders", []) if od.get("상태") == "대기" and od.get("주문") == "매수"}
 cands = sorted([(t, p) for t, p in rank_rows.items() if p.get("상태") == "🟢 TOP5" and p.get("매수 판단") in ("✅ 매수 가능", "⏳ 눌림 대기")],
                key=lambda x: x[1].get("순위") or 99)
+fill = set()   # 빈자리 채움(🔵 후보 8위 안·주의 없음) — ② '🪑 빈자리 후보'와 같은 조건
 if n_after < 5:
-    cands += sorted([(t, p) for t, p in rank_rows.items() if p.get("상태") == "🔵 후보" and (p.get("순위") or 99) <= 8 and not p.get("주의")],
-                    key=lambda x: x[1].get("순위") or 99)
+    extra = sorted([(t, p) for t, p in rank_rows.items() if p.get("상태") == "🔵 후보" and (p.get("순위") or 99) <= 8 and not p.get("주의")],
+                   key=lambda x: x[1].get("순위") or 99)
+    fill = {t for t, _ in extra}
+    cands += extra
 new_n = 0
 for t, p in cands:
     if mult <= 0 or new_n >= MAX_NEW or n_after >= MAX_N or room < slot * 0.5:
@@ -224,7 +227,8 @@ for t, p in cands:
     atr = float(sc.loc[t, "atr20_pct"]) if t in sc.index and not pd.isna(sc.loc[t, "atr20_pct"]) else 3.0
     lim = round(c * (1 - 0.5 * atr / 100), 2) if p.get("매수 판단") == "⏳ 눌림 대기" else None
     orders.append(dict(t=t, side="매수", q=round(amt / (lim or c), 6), lim=lim,
-                       why=f"② {p.get('상태')} {p.get('순위')}위 · {p.get('매수 판단')} · 손절폭 {p.get('손절폭(%)')}%"))
+                       why=(f"② {p.get('상태')} {p.get('순위')}위 · 🪑 빈자리 채움(REV 5종목 미만·주의 없음)" if t in fill
+                            else f"② {p.get('상태')} {p.get('순위')}위 · {p.get('매수 판단')}") + f" · 손절폭 {p.get('손절폭(%)')}%"))
     room -= amt; new_n += 1; n_after += 1
 
 # SPY 코어: 계좌 − REV(주문 반영) − 현금 2%, 최소 core_share
