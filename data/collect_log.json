@@ -11,7 +11,7 @@
  ],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 56630,
+ "new_rows": 56611,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -21,13 +21,13 @@
   "sp500": 251,
   "sp600": 35
  },
- "as_of": "2026-12-09",
+ "as_of": "2026-12-10",
  "universe": 2651,
  "core": 59,
  "screen_rows": 2976,
- "store_rows": 2171154,
+ "store_rows": 2173847,
  "store_tickers": 2991,
  "store_from": "2023-11-10",
- "seconds": 218,
+ "seconds": 193,
  "missing_count": 2
 }
