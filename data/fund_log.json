@@ -1,9 +1,9 @@
 {
- "date": "2026-12-07",
- "A": 220,
- "B_waiting": 2724,
- "fetched": 376,
- "fetched_A": 220,
+ "date": "2026-12-09",
+ "A": 219,
+ "B_waiting": 2726,
+ "fetched": 423,
+ "fetched_A": 219,
  "failed": 21,
  "failed_sample": [
   "ACCV",
@@ -29,9 +29,9 @@
   "ASA"
  ],
  "stopped": "시간 예산",
- "coverage": 2934,
- "universe": 2975,
+ "coverage": 2935,
+ "universe": 2976,
  "coverage_pct": 98.6,
  "save_errors": [],
- "minutes": 30.0
+ "minutes": 30.1
 }

@@ -1,6 +1,6 @@
 {
- "requested": 2709,
- "received": 2707,
+ "requested": 2710,
+ "received": 2708,
  "missing": [
   "ACA",
   "CWEN-A"
@@ -11,7 +11,7 @@
  ],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 53891,
+ "new_rows": 56630,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -21,13 +21,13 @@
   "sp500": 251,
   "sp600": 35
  },
- "as_of": "2026-12-07",
+ "as_of": "2026-12-09",
  "universe": 2651,
- "core": 58,
- "screen_rows": 2975,
- "store_rows": 2165013,
- "store_tickers": 2990,
+ "core": 59,
+ "screen_rows": 2976,
+ "store_rows": 2171154,
+ "store_tickers": 2991,
  "store_from": "2023-11-10",
- "seconds": 227,
+ "seconds": 218,
  "missing_count": 2
 }
