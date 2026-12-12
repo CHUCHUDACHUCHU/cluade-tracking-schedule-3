@@ -1,9 +1,9 @@
 {
- "date": "2026-12-11",
- "A": 189,
- "B_waiting": 2756,
- "fetched": 451,
- "fetched_A": 189,
+ "date": "2026-12-12",
+ "A": 184,
+ "B_waiting": 2766,
+ "fetched": 469,
+ "fetched_A": 184,
  "failed": 22,
  "failed_sample": [
   "ACCV",
@@ -30,8 +30,8 @@
   "NANO"
  ],
  "stopped": "시간 예산",
- "coverage": 2935,
- "universe": 2976,
+ "coverage": 2940,
+ "universe": 2981,
  "coverage_pct": 98.6,
  "save_errors": [],
  "minutes": 30.0

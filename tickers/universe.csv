@@ -1,5 +1,5 @@
 ticker,name,sector,sources
-A,Agilent Technologies,Health Care,sp500
+A,Agilent Technologies,Health Care,nasdaq_smid+sp500
 AA,Alcoa Corporation Common Stock ,Industrials,nasdaq_smid
 AAL,American Airlines Group Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 AAMI,Acadian Asset Management Inc.,Financials,sp600
@@ -62,7 +62,6 @@ AEHR,Aehr Test Systems Common Stock,Industrials,nasdaq_smid
 AEIS,Advanced Energy Industries Inc. Common Stock,Technology,nasdaq_smid
 AEO,American Eagle Outfitters,Consumer Discretionary,nasdaq_smid+sp600
 AEP,American Electric Power,Utilities,sp500
-AES,AES Corporation,Utilities,sp500
 AESI,"Atlas Energy Solutions, Inc.",Energy,nasdaq_smid+sp600
 AEVA,Aeva Technologies Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 AFG,American Financial Group Inc. Common Stock,Finance,nasdaq_smid
@@ -91,7 +90,6 @@ AI,C3.ai Inc. Class A Common Stock,Technology,nasdaq_smid
 AIG,American International Group,Financials,nasdaq_smid+sp500
 AII,American Integrity Insurance Group Inc. Common Stock,Finance,nasdaq_smid
 AIN,Albany International Corp.,Industrials,nasdaq_smid+sp600
-AIOT,PowerFleet Inc. Common Stock,Telecommunications,nasdaq_smid
 AIP,Arteris Inc. Common Stock,Technology,nasdaq_smid
 AIR,AAR Corp.,Industrials,nasdaq_smid+sp600
 AIT,Applied Industrial Technologies Inc. Common Stock,Consumer Discretionary,nasdaq_smid
@@ -119,11 +117,9 @@ ALMR,Alamar Biosciences Inc. Common Stock,Industrials,nasdaq_smid
 ALMS,Alumis Inc. Common Stock,Health Care,nasdaq_smid
 ALNT,Allient Inc. Common Stock,Industrials,nasdaq_smid
 ALNY,Alnylam Pharmaceuticals Inc. Common Stock,Health Care,nasdaq_smid
-ALOY,REalloys Inc. Common Stock,Basic Materials,nasdaq_smid
 ALRM,"Alarm.Com, Inc.",Financials,nasdaq_smid+sp600
 ALRS,Alerus Financial Corporation Common Stock,Finance,nasdaq_smid
 ALSN,Allison Transmission Holdings Inc. Common Stock,Consumer Discretionary,nasdaq_smid
-ALT,Altimmune Inc. Common Stock,Health Care,nasdaq_smid
 ALX,Alexander's Inc. Common Stock,Real Estate,nasdaq_smid
 AM,Antero Midstream Corporation Common Stock,Utilities,nasdaq_smid
 AMAL,Amalgamated Financial Corp. Common Stock (DE),Finance,nasdaq_smid
@@ -198,6 +194,7 @@ ARE,Alexandria Real Estate Equities,Real Estate,nasdaq_smid+sp500
 ARES,Ares Management,Financials,nasdaq_smid+sp500
 ARHS,Arhaus Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 ARKO,ARKO Corp. Common Stock,Consumer Staples,nasdaq_smid
+ARL,American Realty Investors Inc. Common Stock,Finance,nasdaq_smid
 ARLO,Arlo Technologies,Information Technology,nasdaq_smid+sp600
 ARMK,Aramark Common Stock,Consumer Discretionary,nasdaq_smid
 AROC,"Archrock, Inc.",Energy,nasdaq_smid+sp600
@@ -339,6 +336,7 @@ BHVN,Biohaven Ltd. Common Shares ,Health Care,nasdaq_smid
 BIIB,Biogen,Health Care,nasdaq_smid+sp500
 BILL,BILL Holdings Inc. Common Stock,Technology,nasdaq_smid
 BIO,Bio-Rad Laboratories Inc. Class A Common Stock,Industrials,nasdaq_smid
+BIOA,BioAge Labs Inc. Common Stock,Health Care,nasdaq_smid
 BJ,BJ's Wholesale Club Holdings Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 BJRI,"BJ's Restaurants, Inc.",Consumer Discretionary,nasdaq_smid+sp600
 BKD,Brookdale Senior Living Inc. Common Stock,Health Care,nasdaq_smid
@@ -352,7 +350,6 @@ BKV,BKV Corporation Common Stock,Energy,nasdaq_smid
 BL,"BlackLine Systems, Inc.",Information Technology,nasdaq_smid+sp600
 BLBD,Blue Bird Corporation Common Stock,Consumer Discretionary,nasdaq_smid
 BLDR,Builders FirstSource Inc. Common Stock,Consumer Discretionary,nasdaq_smid
-BLFS,"BioLife Solutions, Inc.",Health Care,sp600
 BLK,BlackRock,Financials,sp500
 BLKB,Blackbaud,Information Technology,nasdaq_smid+sp600
 BLLN,BillionToOne Inc. Class A Common Stock,Health Care,nasdaq_smid
@@ -369,7 +366,6 @@ BMRN,BioMarin Pharmaceutical Inc. Common Stock,Health Care,nasdaq_smid
 BMY,Bristol Myers Squibb,Health Care,sp500
 BNED,Barnes & Noble Education Inc Common Stock,Consumer Discretionary,nasdaq_smid
 BNL,"Broadstone Net Lease, Inc.",Real Estate,nasdaq_smid+sp600
-BNTC,Benitec Biopharma Inc. Common Stock,Health Care,nasdaq_smid
 BNY,BNY Mellon,Financials,sp500
 BOBS,Bob's Discount Furniture Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 BOC,Boston Omaha Corporation Class A Common Stock,Finance,nasdaq_smid
@@ -389,7 +385,6 @@ BRO,Brown & Brown,Financials,nasdaq_smid+sp500
 BROS,Dutch Bros Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 BRSL,Brightstar Lottery PLC Trading under the Legal Name to begin at the market open on July 21 2025. Ordinary Shares,Consumer Discretionary,nasdaq_smid
 BRSP,BrightSpire Capital Inc. Class A Common Stock,Real Estate,nasdaq_smid
-BRUN,Boost Run Inc. Class A Common Stock,Technology,nasdaq_smid
 BRVE,Braveheart Bio Inc. Common Stock,Health Care,nasdaq_smid
 BRX,Brixmor Property Group Inc. Common Stock,Real Estate,nasdaq_smid
 BRZE,Braze Inc. Class A Common Stock,Technology,nasdaq_smid
@@ -429,7 +424,6 @@ CAG,Conagra Brands,Consumer Staples,nasdaq_smid+sp600
 CAH,Cardinal Health,Health Care,sp500
 CAI,Caris Life Sciences Inc. Common Stock,Health Care,nasdaq_smid
 CAKE,"The Cheesecake Factory, Inc.",Consumer Discretionary,nasdaq_smid+sp600
-CAL,Caleres Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 CALM,"Cal-Maine Foods, Inc.",Consumer Staples,nasdaq_smid+sp600
 CALX,Calix,Information Technology,nasdaq_smid+sp600
 CALY,Callaway Golf Company,Consumer Discretionary,nasdaq_smid+sp600
@@ -482,7 +476,6 @@ CDNS,Cadence Design Systems,Information Technology,sp500
 CDP,COPT Defense Properties Common Shares of Beneficial Interest,Real Estate,nasdaq_smid
 CDRE,Cadre Holdings Inc. Common Stock,Health Care,nasdaq_smid
 CDW,CDW Corporation,Information Technology,nasdaq_smid+sp500
-CDZI,CADIZ Inc. Common Stock,Utilities,nasdaq_smid
 CE,Celanese,Materials,nasdaq_smid+sp600
 CEG,Constellation Energy,Utilities,sp500
 CELC,Celcuity Inc. Common Stock,Health Care,nasdaq_smid
@@ -534,7 +527,6 @@ CLFD,Clearfield Inc. Common Stock,Utilities,nasdaq_smid
 CLH,Clean Harbors Inc. Common Stock,Industrials,nasdaq_smid
 CLMB,Climb Global Solutions Inc. Common Stock,Technology,nasdaq_smid
 CLMT,Calumet Inc. Common Stock,Energy,nasdaq_smid
-CLNE,Clean Energy Fuels Corp. Common Stock,Utilities,nasdaq_smid
 CLOV,Clover Health Investments Corp. Class A Common Stock,Health Care,nasdaq_smid
 CLSK,"CleanSpark, Inc.",Information Technology,nasdaq_smid+sp600
 CLX,Clorox,Consumer Staples,nasdaq_smid+sp500
@@ -568,7 +560,7 @@ CODI,D/B/A Compass Diversified Holdings Shares of Beneficial Interest,Consumer D
 COF,Capital One,Financials,sp500
 COFS,ChoiceOne Financial Services Inc. Common Stock,Finance,nasdaq_smid
 COGT,Cogent Biosciences Inc. Common Stock,Health Care,nasdaq_smid
-COHR,Coherent Corp.,Information Technology,sp500
+COHR,Coherent Corp.,Information Technology,nasdaq_smid+sp500
 COHU,"Cohu, Inc.",Information Technology,nasdaq_smid+sp600
 COIN,Coinbase,Financials,nasdaq_smid+sp500
 COKE,Coca-Cola Consolidated Inc. Common Stock,Consumer Staples,nasdaq_smid
@@ -593,7 +585,6 @@ CPF,Central Pacific Financial Corp.,Financials,nasdaq_smid+sp600
 CPK,Chesapeake Utilities Corp.,Utilities,nasdaq_smid+sp600
 CPNG,Coupang Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 CPRT,Copart,Industrials,nasdaq_smid+sp500
-CPS,Cooper-Standard Holdings Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 CPT,Camden Property Trust,Real Estate,nasdaq_smid+sp500
 CR,Crane Company Common Stock,Industrials,nasdaq_smid
 CRAI,CRA International Inc. Common Stock,Consumer Discretionary,nasdaq_smid
@@ -638,7 +629,6 @@ CTNM,Contineum Therapeutics Inc. Class A Common Stock,Health Care,nasdaq_smid
 CTO,CTO Realty Growth Inc. Common Stock,Real Estate,nasdaq_smid
 CTRE,CareTrust REIT Inc. Common Stock,Real Estate,nasdaq_smid
 CTRI,Centuri Holdings Inc. Common Stock,Utilities,nasdaq_smid
-CTRN,Citi Trends Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 CTS,CTS Corporation,Information Technology,nasdaq_smid+sp600
 CTSH,Cognizant,Information Technology,nasdaq_smid+sp500
 CTVA,Corteva Inc. Common Stock ,Consumer Staples,nasdaq_smid
@@ -660,8 +650,7 @@ CVSA,Covista Inc.,Consumer Discretionary,nasdaq_smid+sp600
 CVX,Chevron Corporation,Energy,sp500
 CW,Curtiss-Wright Corporation Common Stock,Technology,nasdaq_smid
 CWBC,Community West Bancshares Common Stock,Finance,nasdaq_smid
-CWEN,"Clearway Energy, Inc. (Class C)",Utilities,nasdaq_smid+sp600
-CWEN-A,"Clearway Energy, Inc. (Class A)",Utilities,sp600
+CWEN,"Clearway Energy, Inc.",Utilities,nasdaq_smid+sp600
 CWH,Camping World Holdings Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 CWK,Cushman & Wakefield plc,Real Estate,nasdaq_smid+sp600
 CWST,"Casella Waste Systems, Inc.",Industrials,nasdaq_smid+sp600
@@ -669,7 +658,6 @@ CWT,California Water Service Group,Utilities,nasdaq_smid+sp600
 CXM,"Sprinklr, Inc.",Information Technology,nasdaq_smid+sp600
 CXT,Crane NXT Co. Common Stock,Industrials,nasdaq_smid
 CXW,CoreCivic,Industrials,nasdaq_smid+sp600
-CYPH,Cypherpunk Technologies Inc. Common Stock,Health Care,nasdaq_smid
 CYRX,CryoPort Inc. Common Stock,Health Care,nasdaq_smid
 CYTK,Cytokinetics Incorporated Common Stock,Health Care,nasdaq_smid
 CZFS,Citizens Financial Services Inc. Common Stock,Finance,nasdaq_smid
@@ -776,7 +764,6 @@ ECL,Ecolab,Materials,sp500
 ECPG,"Encore Capital Group, Inc.",Financials,nasdaq_smid+sp600
 ECVT,Ecovyst Inc. Common Stock,Industrials,nasdaq_smid
 ED,Consolidated Edison,Utilities,nasdaq_smid+sp500
-EDIT,Editas Medicine Inc. Common Stock,Health Care,nasdaq_smid
 EE,Excelerate Energy Inc. Class A Common Stock,Utilities,nasdaq_smid
 EEFT,Euronet Worldwide Inc. Common Stock,Finance,nasdaq_smid
 EFC,"Ellington Financial, Inc.",Financials,nasdaq_smid+sp600
@@ -789,7 +776,6 @@ EGP,EastGroup Properties Inc. Common Stock,Real Estate,nasdaq_smid
 EGY,VAALCO Energy Inc.  Common Stock,Energy,nasdaq_smid
 EHC,Encompass Health Corporation Common Stock,Health Care,nasdaq_smid
 EIG,"Employers Holdings, Inc.",Financials,nasdaq_smid+sp600
-EIKN,Eikon Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 EIX,Edison International,Utilities,nasdaq_smid+sp500
 EL,Estée Lauder Companies (The),Consumer Staples,nasdaq_smid+sp500
 ELAN,Elanco Animal Health Incorporated Common Stock,Health Care,nasdaq_smid
@@ -844,7 +830,7 @@ ETD,Ethan Allen Interiors Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 ETN,Eaton Corporation,Industrials,sp500
 ETO,Eaton Vance Tax-Advantage Global Dividend Opp Common Stock,Finance,nasdaq_smid
 ETON,Eton Pharmaceuticals Inc. Common Stock,Health Care,nasdaq_smid
-ETR,Entergy,Utilities,sp500
+ETR,Entergy,Utilities,nasdaq_smid+sp500
 ETRA,Electra Therapeutics Inc. Common stock,Health Care,nasdaq_smid
 ETSY,Etsy,Consumer Discretionary,nasdaq_smid+sp600
 ETV,Eaton Vance Corporation Eaton Vance Tax-Managed Buy-Write Opportunities Fund Common Shares of Beneficial Interest,Finance,nasdaq_smid
@@ -855,7 +841,6 @@ EVER,EverQuote Inc. Class A Common Stock,Technology,nasdaq_smid
 EVEX,Eve Holding Inc. Common Stock,Industrials,nasdaq_smid
 EVGO,EVgo Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 EVH,Evolent Health Inc Class A Common Stock,Consumer Discretionary,nasdaq_smid
-EVI,EVI Industries Inc.  Common Stock,Consumer Discretionary,nasdaq_smid
 EVLV,Evolv Technologies Holdings Inc. Class A Common Stock,Technology,nasdaq_smid
 EVMN,Evommune Inc. Common Stock,Health Care,nasdaq_smid
 EVN,Eaton Vance Municipal Income Trust Common Stock,Finance,nasdaq_smid
@@ -962,7 +947,6 @@ FPI,Farmland Partners Inc. Common Stock,Real Estate,nasdaq_smid
 FPS,Forgent Power Solutions Inc. Class A Common Stock,Energy,nasdaq_smid
 FR,First Industrial Realty Trust Inc. Common Stock,Real Estate,nasdaq_smid
 FRA,Blackrock Floating Rate Income Strategies Fund Inc  Common Stock,Finance,nasdaq_smid
-FRAF,Franklin Financial Services Corporation Common Stock,Finance,nasdaq_smid
 FRBA,First Bank Common Stock,Finance,nasdaq_smid
 FRBT,Forbright Inc. Class A Common Stock,Finance,nasdaq_smid
 FRME,First Merchants Corporation Common Stock,Finance,nasdaq_smid
@@ -972,7 +956,7 @@ FRNM,Freenome Inc. Common stock,Health Care,nasdaq_smid
 FROG,JFrog Ltd. Ordinary Shares,Technology,nasdaq_smid
 FRPH,FRP Holdings Inc. Common Stock,Finance,nasdaq_smid
 FRPT,Freshpet,Consumer Staples,nasdaq_smid+sp600
-FRSH,Freshworks Inc. Class A Common Stock,Technology,nasdaq_smid
+FRSH,Freshworks,Information Technology,nasdaq_smid+sp600
 FRST,Primis Financial Corp. Common Stock,Finance,nasdaq_smid
 FRT,Federal Realty Investment Trust,Real Estate,nasdaq_smid+sp500
 FRVO,Fervo Energy Company Class A common stock,Utilities,nasdaq_smid
@@ -1012,11 +996,9 @@ GATX,GATX Corporation Common Stock,Consumer Discretionary,nasdaq_smid
 GBC,Georgia Banking Company Inc. Common Stock,Finance,nasdaq_smid
 GBCI,Glacier Bancorp Inc. Common Stock,Finance,nasdaq_smid
 GBDC,Golub Capital BDC Inc. Common Stock,Finance,nasdaq_smid
-GBLI,Global Indemnity Group LLC Class A Common Stock ,Finance,nasdaq_smid
 GBX,"The Greenbrier Companies, Inc.",Industrials,nasdaq_smid+sp600
 GCBC,Greene Bancorp Inc. Common Stock,Finance,nasdaq_smid
 GCMG,GCM Grosvenor Inc. Class A Common Stock,Finance,nasdaq_smid
-GCO,Genesco Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 GCT,GigaCloud Technology Inc Class A Ordinary Shares,Consumer Discretionary,nasdaq_smid
 GD,General Dynamics,Industrials,sp500
 GDDY,GoDaddy,Information Technology,nasdaq_smid+sp500
@@ -1124,6 +1106,7 @@ HCKT,Hackett Group Inc (The). Common Stock,Consumer Discretionary,nasdaq_smid
 HCSG,"Healthcare Services Group, Inc.",Industrials,nasdaq_smid+sp600
 HD,Home Depot (The),Consumer Discretionary,sp500
 HE,"Hawaiian Electric Industries, Inc.",Utilities,nasdaq_smid+sp600
+HEI,Heico Corporation Common Stock,Industrials,nasdaq_smid
 HESM,Hess Midstream LP Class A Representing Limited Partner Interests,Energy,nasdaq_smid
 HFWA,Heritage Financial Corporation,Financials,nasdaq_smid+sp600
 HGTY,Hagerty Inc. Class A Common Stock,Finance,nasdaq_smid
@@ -1139,7 +1122,6 @@ HL,Hecla Mining Company Common Stock,Industrials,nasdaq_smid
 HLI,Houlihan Lokey Inc. Class A Common Stock,Finance,nasdaq_smid
 HLIO,Helios Technologies Inc. Common Stock,Industrials,nasdaq_smid
 HLIT,Harmonic Inc.,Information Technology,nasdaq_smid+sp600
-HLLY,Holley Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 HLMN,Hillman Solutions Corp. Common Stock,Consumer Discretionary,nasdaq_smid
 HLNE,Hamilton Lane Incorporated Class A Common Stock,Finance,nasdaq_smid
 HLT,Hilton Worldwide,Consumer Discretionary,sp500
@@ -1310,7 +1292,6 @@ JEF,Jefferies Financial Group Inc. Common Stock,Finance,nasdaq_smid
 JJSF,J&J Snack Foods Corp.,Consumer Staples,nasdaq_smid+sp600
 JKHY,Jack Henry & Associates,Financials,nasdaq_smid+sp500
 JLL,Jones Lang LaSalle Incorporated Common Stock,Finance,nasdaq_smid
-JMSB,John Marshall Bancorp Inc. Common Stock,Finance,nasdaq_smid
 JNJ,Johnson & Johnson,Health Care,sp500
 JOBY,Joby Aviation Inc. Common Stock,Industrials,nasdaq_smid
 JOE,St. Joe Company,Real Estate,nasdaq_smid+sp600
@@ -1324,21 +1305,19 @@ KBDC,Kayne Anderson BDC Inc. Common Stock,,nasdaq_smid
 KBH,KB Home Common Stock,Consumer Discretionary,nasdaq_smid
 KBR,KBR Inc. Common Stock,Industrials,nasdaq_smid
 KD,Kyndryl Holdings Inc. Common Stock,Technology,nasdaq_smid
-KDK,Kodiak AI Inc. Common Stock ,Technology,nasdaq_smid
 KDP,Keurig Dr Pepper,Consumer Staples,nasdaq_smid+sp500
 KE,Kimball Electronics Inc. Common Stock,Technology,nasdaq_smid
 KELYA,Kelly Services Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 KELYB,Kelly Services Inc. Class B Common Stock,Consumer Discretionary,nasdaq_smid
 KEX,Kirby Corporation Common Stock,Consumer Discretionary,nasdaq_smid
 KEY,KeyCorp,Financials,nasdaq_smid+sp500
-KEYS,Keysight Technologies,Information Technology,sp500
+KEYS,Keysight Technologies,Information Technology,nasdaq_smid+sp500
 KFRC,Kforce Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 KFY,Korn/Ferry International,Industrials,nasdaq_smid+sp600
 KGS,"Kodiak Gas Services, Inc.",Energy,nasdaq_smid+sp600
 KHC,Kraft Heinz,Consumer Staples,nasdaq_smid+sp500
 KIDS,OrthoPediatrics Corp. Common Stock,Health Care,nasdaq_smid
 KIM,Kimco Realty,Real Estate,nasdaq_smid+sp500
-KINS,Kingstone Companies Inc. Common Stock,Finance,nasdaq_smid
 KKR,KKR & Co.,Financials,sp500
 KLAC,KLA Corporation,Information Technology,sp500
 KLIC,"Kulicke and Soffa Industries, Inc.",Information Technology,sp600
@@ -1364,14 +1343,12 @@ KOPN,Kopin Corporation Common Stock,Technology,nasdaq_smid
 KPLT,Katapult Holdings Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 KR,Kroger,Consumer Staples,nasdaq_smid+sp500
 KRC,Kilroy Realty Corporation Common Stock,Real Estate,nasdaq_smid
-KREF,KKR Real Estate Finance Trust Inc. Common Stock,Real Estate,nasdaq_smid
 KRG,Kite Realty Group Trust Common Stock,Real Estate,nasdaq_smid
 KRMN,Karman Holdings,Industrials,nasdaq_smid+sp600
 KRNY,Kearny Financial Corp Common Stock,Finance,nasdaq_smid
 KRO,Kronos Worldwide Inc Common Stock,Basic Materials,nasdaq_smid
-KRSA,Korsana Biosciences Inc. Common Stock,Health Care,nasdaq_smid
+KRSA,Korsana Biosciences Inc. Ordinary Shares,Health Care,nasdaq_smid
 KRT,Karat Packaging Inc. Common Stock,Industrials,nasdaq_smid
-KRUS,Kura Sushi USA Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 KRYS,Krystal Biotech Inc. Common Stock,Health Care,nasdaq_smid
 KSS,Kohl's Corp.,Consumer Discretionary,nasdaq_smid+sp600
 KTB,Kontoor Brands,Consumer Discretionary,nasdaq_smid+sp600
@@ -1381,7 +1358,6 @@ KVYO,Klaviyo Inc. Series A Common Stock,Technology,nasdaq_smid
 KWR,Quaker Chemical Corporation,Materials,nasdaq_smid+sp600
 KYMR,Kymera Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 KYN,Kayne Anderson Energy Infrastructure Fund Inc.,Finance,nasdaq_smid
-KYTX,Kyverna Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 L,Loews Corporation,Financials,nasdaq_smid+sp500
 LAD,Lithia Motors Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 LADR,Ladder Capital Corp Class A Common Stock,Real Estate,nasdaq_smid
@@ -1397,7 +1373,6 @@ LCII,LCI Industries,Consumer Discretionary,nasdaq_smid+sp600
 LDOS,Leidos,Industrials,nasdaq_smid+sp500
 LEA,Lear Corporation Common Stock,Consumer Discretionary,nasdaq_smid
 LECO,Lincoln Electric Holdings Inc. Common Shares,Industrials,nasdaq_smid
-LEG,Leggett & Platt,Consumer Discretionary,sp600
 LEGH,Legacy Housing Corporation Common Stock (TX),Consumer Discretionary,nasdaq_smid
 LEN,Lennar,Consumer Discretionary,nasdaq_smid+sp500
 LEN-B,Lennar Corporation Class B,Consumer Discretionary,nasdaq_smid
@@ -1411,7 +1386,7 @@ LGIH,LGI Homes,Consumer Discretionary,nasdaq_smid+sp600
 LGN,Legence Corp. Class A Common stock,Consumer Discretionary,nasdaq_smid
 LGND,"Ligand Pharmaceuticals, Inc.",Health Care,nasdaq_smid+sp600
 LH,Labcorp,Health Care,nasdaq_smid+sp500
-LHX,L3Harris,Industrials,sp500
+LHX,L3Harris,Industrials,nasdaq_smid+sp500
 LIF,Life360,Information Technology,nasdaq_smid+sp600
 LIFE,Ethos Technologies Inc. Class A Common Stock,Finance,nasdaq_smid
 LII,Lennox International,Industrials,nasdaq_smid+sp500
@@ -1451,7 +1426,6 @@ LPX,Louisiana-Pacific Corporation Common Stock,Basic Materials,nasdaq_smid
 LQDA,Liquidia Corporation,Health Care,nasdaq_smid+sp600
 LQDT,"Liquidity Services, Inc.",Industrials,nasdaq_smid+sp600
 LRCX,Lam Research,Information Technology,sp500
-LRMR,Larimar Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 LRN,"Stride, Inc.",Consumer Discretionary,nasdaq_smid+sp600
 LSCC,Lattice Semiconductor Corporation Common Stock,Technology,nasdaq_smid
 LSTR,Landstar System Inc. Common Stock,Industrials,nasdaq_smid
@@ -1464,10 +1438,8 @@ LUMN,Lumen Technologies,Communication Services,nasdaq_smid+sp600
 LUNR,Intuitive Machines Inc. Class A Common Stock,Industrials,nasdaq_smid
 LUV,Southwest Airlines,Industrials,nasdaq_smid+sp500
 LVS,Las Vegas Sands,Consumer Discretionary,nasdaq_smid+sp500
-LVWR,LiveWire Group Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 LW,Lamb Weston,Consumer Staples,nasdaq_smid+sp600
 LWLG,Lightwave Logic Inc. Common Stock,Industrials,nasdaq_smid
-LXEO,Lexeo Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 LXP,Lexington Realty Trust,Real Estate,sp600
 LXRX,Lexicon Pharmaceuticals Inc. Common Stock,Health Care,nasdaq_smid
 LXU,LSB Industries Inc. Common Stock,Basic Materials,nasdaq_smid
@@ -1526,9 +1498,7 @@ MDLZ,Mondelez International,Consumer Staples,sp500
 MDT,Medtronic,Health Care,sp500
 MDU,"MDU Resources Group, Inc.",Utilities,nasdaq_smid+sp600
 MDXG,MiMedx Group Inc Common Stock,Health Care,nasdaq_smid
-MEC,Mayville Engineering Company Inc. Common Stock,Industrials,nasdaq_smid
 MEDP,Medpace Holdings Inc. Common Stock,Health Care,nasdaq_smid
-MEI,Methode Electronics Inc. Common Stock,Technology,nasdaq_smid
 MET,MetLife,Financials,sp500
 META,Meta Platforms,Communication Services,sp500
 METC,Ramaco Resources Inc. Class A Common Stock,Energy,nasdaq_smid
@@ -1592,7 +1562,6 @@ MPT,Medical Properties Trust,Real Estate,nasdaq_smid+sp600
 MPWR,Monolithic Power Systems,Information Technology,sp500
 MQ,Marqeta Inc. Class A Common Stock,Technology,nasdaq_smid
 MQY,Blackrock MuniYield Quality Fund Inc. Common Stock,Finance,nasdaq_smid
-MRAM,Everspin Technologies Inc. Common Stock,Technology,nasdaq_smid
 MRCY,Mercury Systems,Industrials,nasdaq_smid+sp600
 MRK,Merck & Co.,Health Care,sp500
 MRNA,Moderna,Health Care,sp500
@@ -1644,7 +1613,6 @@ NABL,"N-able, Inc.",Information Technology,nasdaq_smid+sp600
 NAN,Nuveen New York Quality Municipal Income Fund Common Stock,Finance,nasdaq_smid
 NANO,Forge Nano Holdings Inc. Common Stock,Technology,nasdaq_smid
 NATL,NCR Atleos,Financials,nasdaq_smid+sp600
-NAUT,Nautilus Biotechnology Inc. Common Stock,Industrials,nasdaq_smid
 NAVI,Navient,Financials,nasdaq_smid+sp600
 NAVN,Navan Inc. Class A Common Stock,Technology,nasdaq_smid
 NB,NioCorp Developments Ltd. Common Stock,Basic Materials,nasdaq_smid
@@ -1805,7 +1773,6 @@ OPK,OPKO Health Inc. Common Stock,Health Care,nasdaq_smid
 OPLN,"OPENLANE, Inc.",Industrials,nasdaq_smid+sp600
 OPRT,Oportun Financial Corporation Common Stock,Finance,nasdaq_smid
 OPTU,Optimum Communications Inc. Class A common stock,Telecommunications,nasdaq_smid
-OPTX,Syntec Optics Holdings Inc. Class A Common Stock,Technology,nasdaq_smid
 OPY,Oppenheimer Holdings Inc. Class A Common Stock (DE),Finance,nasdaq_smid
 ORA,Ormat Technologies Inc. Common Stock,Utilities,nasdaq_smid
 ORC,Orchid Island Capital Inc. Common Stock,Real Estate,nasdaq_smid
@@ -1957,7 +1924,6 @@ PRIM,Primoris Services Corporation,Industrials,nasdaq_smid+sp600
 PRK,Park National Corp.,Financials,nasdaq_smid+sp600
 PRKS,United Parks & Resorts,Consumer Discretionary,nasdaq_smid+sp600
 PRLB,Protolabs,Industrials,nasdaq_smid+sp600
-PRLD,Prelude Therapeutics Incorporated Common Stock,Health Care,nasdaq_smid
 PRMB,Primo Brands Corporation Class A Common Stock,Consumer Staples,nasdaq_smid
 PRME,Prime Medicine Inc. Common Stock,Health Care,nasdaq_smid
 PROK,ProKidney Corp. Class A Ordinary Shares,Health Care,nasdaq_smid
@@ -2062,7 +2028,7 @@ RIVN,Rivian Automotive Inc. Class A Common Stock,Industrials,nasdaq_smid
 RJET,Republic Airways Holdings Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 RJF,Raymond James Financial,Financials,nasdaq_smid+sp500
 RKLB,Rocket Lab Corporation Common Stock,Industrials,nasdaq_smid
-RKT,Rocket Companies Inc. Class A Common Stock,Finance,nasdaq_smid
+RKT,Rocket Companies,Financials,nasdaq_smid+sp500
 RL,Ralph Lauren Corporation,Consumer Discretionary,nasdaq_smid+sp500
 RLAY,Relay Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 RLGT,Radiant Logistics Inc. Common Stock,Industrials,nasdaq_smid
@@ -2102,14 +2068,16 @@ RSVR,Reservoir Media Inc. Common Stock,Consumer Discretionary,nasdaq_smid
 RTX,RTX Corporation,Industrials,sp500
 RUM,RUM Group Inc. Class A Common Stock,Technology,nasdaq_smid
 RUN,Sunrun,Industrials,nasdaq_smid+sp600
-RUSHA,Rush Enterprises,Industrials,nasdaq_smid+sp600
-RUSHB,Rush Enterprises Inc. Class B,Consumer Discretionary,nasdaq_smid
+RUSHA,Rush Enterprises (Class A),Industrials,nasdaq_smid+sp600
+RUSHB,Rush Enterprises (Class B),Industrials,nasdaq_smid+sp600
 RVLV,Revolve Group Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 RVMD,Revolution Medicines Inc. Common Stock,Health Care,nasdaq_smid
 RVT,Royce Small-Cap Trust Inc. Common Stock,Finance,nasdaq_smid
 RVTY,Revvity,Health Care,nasdaq_smid+sp500
+RWT,Redwood Trust Inc. Common Stock,Real Estate,nasdaq_smid
 RXO,"RXO, Inc.",Industrials,nasdaq_smid+sp600
 RXRX,Recursion Pharmaceuticals Inc. Class A Common Stock,Health Care,nasdaq_smid
+RXST,RxSight Inc. Common Stock,Health Care,nasdaq_smid
 RYAM,Rayonier Advanced Materials Inc. Common Stock,Basic Materials,nasdaq_smid
 RYAN,Ryan Specialty Holdings Inc. Class A Common Stock,Finance,nasdaq_smid
 RYN,Rayonier Inc. REIT Common Stock,Real Estate,nasdaq_smid
@@ -2119,7 +2087,6 @@ RZC,Reinsurance Group of America Incorporated 7.125% Fixed-Rate Reset Subordinat
 RZLT,Rezolute Inc. Common Stock (NV),Health Care,nasdaq_smid
 S,SentinelOne Inc. Class A Common Stock,Technology,nasdaq_smid
 SABR,Sabre,Consumer Discretionary,nasdaq_smid+sp600
-SABS,SAB Biotherapeutics Inc. Common Stock,Health Care,nasdaq_smid
 SAFE,"Safehold, Inc.",Real Estate,nasdaq_smid+sp600
 SAFT,"Safety Insurance Group, Inc.",Financials,nasdaq_smid+sp600
 SAH,"Sonic Automotive, Inc.",Consumer Discretionary,nasdaq_smid+sp600
@@ -2145,7 +2112,6 @@ SCHW,Charles Schwab Corporation,Financials,sp500
 SCI,Service Corporation International Common Stock,Consumer Discretionary,nasdaq_smid
 SCL,Stepan Company,Materials,nasdaq_smid+sp600
 SCSC,"ScanSource, Inc.",Information Technology,nasdaq_smid+sp600
-SCTX,Scribe Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 SD,SandRidge Energy Inc. Common Stock,Energy,nasdaq_smid
 SDGR,"Schrödinger, Inc.",Health Care,nasdaq_smid+sp600
 SDHC,Smith Douglas Homes Corp. Class A Common Stock,Consumer Discretionary,nasdaq_smid
@@ -2220,7 +2186,7 @@ SMR,NuScale Power Corporation Class A Common Stock,Industrials,nasdaq_smid
 SMRT,SmartRent Inc. Class A Common Stock,Technology,nasdaq_smid
 SMTC,Semtech Corporation Common Stock,Technology,nasdaq_smid
 SMTI,Sanara MedTech Inc. Common Stock,Health Care,nasdaq_smid
-SN,SharkNinja Inc. Ordinary Shares,Consumer Discretionary,nasdaq_smid
+SN,SharkNinja,Consumer Discretionary,nasdaq_smid+sp500
 SNA,Snap-on,Industrials,nasdaq_smid+sp500
 SNAP,Snap Inc. Class A Common Stock,Technology,nasdaq_smid
 SNDA,Sonida Senior Living Inc. Common Stock,Health Care,nasdaq_smid
@@ -2244,7 +2210,6 @@ SPG,Simon Property Group,Real Estate,sp500
 SPGI,S&P Global,Financials,sp500
 SPH,Suburban Propane Partners L.P. Common Stock,Consumer Discretionary,nasdaq_smid
 SPHR,Sphere Entertainment,Communication Services,nasdaq_smid+sp600
-SPIR,Spire Global Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
 SPNT,SiriusPoint Ltd.,Financials,sp600
 SPRY,ARS Pharmaceuticals Inc. Common Stock,Health Care,nasdaq_smid
 SPSC,"SPS Commerce, Inc.",Information Technology,nasdaq_smid+sp600
@@ -2272,7 +2237,6 @@ STDN,Standard Nuclear Inc. Class A Common Stock,Basic Materials,nasdaq_smid
 STE,Steris,Health Care,nasdaq_smid+sp500
 STEP,StepStone Group,Financials,nasdaq_smid+sp600
 STLD,Steel Dynamics,Materials,nasdaq_smid+sp500
-STLN,Starling Oncology Inc. Common Stock,Health Care,nasdaq_smid
 STOK,Stoke Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 STRA,"Strategic Education, Inc.",Consumer Discretionary,nasdaq_smid+sp600
 STRL,Sterling Infrastructure Inc. Common Stock,Industrials,nasdaq_smid
@@ -2294,6 +2258,7 @@ SWBI,Smith & Wesson Brands Inc. Common Stock,Industrials,nasdaq_smid
 SWIM,Latham Group Inc. Common Stock,Industrials,nasdaq_smid
 SWK,Stanley Black & Decker,Industrials,nasdaq_smid+sp500
 SWKS,Skyworks Solutions,Information Technology,nasdaq_smid+sp500
+SWRD,Stewards Inc Common Stock,Finance,nasdaq_smid
 SWX,Southwest Gas Holdings Inc. Common Stock (DE),Utilities,nasdaq_smid
 SXC,SunCoke Energy Inc. Common Stock,Industrials,nasdaq_smid
 SXI,Standex International Corporation,Industrials,nasdaq_smid+sp600
@@ -2324,11 +2289,10 @@ TDOC,Teladoc Health Inc. Common Stock,Health Care,nasdaq_smid
 TDS,"Telephone and Data Systems, Inc.",Communication Services,nasdaq_smid+sp600
 TDW,"Tidewater, Inc.",Energy,nasdaq_smid+sp600
 TDY,Teledyne Technologies,Information Technology,nasdaq_smid+sp500
-TECH,Bio-Techne,Health Care,sp500
 TECX,Tectonic Therapeutic Inc. Common Stock,Health Care,nasdaq_smid
 TEL,TE Connectivity,Information Technology,sp500
 TEM,Tempus AI Inc. Class A Common Stock,Technology,nasdaq_smid
-TENB,Tenable Holdings Inc. Common Stock,Technology,nasdaq_smid
+TENB,"Tenable, Inc.",Information Technology,nasdaq_smid+sp600
 TER,Teradyne,Information Technology,nasdaq_smid+sp500
 TEX,Terex Corporation Common Stock,Industrials,nasdaq_smid
 TFC,Truist Financial,Financials,sp500
@@ -2352,8 +2316,8 @@ TKNO,Alpha Teknova Inc. Common Stock,Health Care,nasdaq_smid
 TKO,TKO Group Holdings,Communication Services,nasdaq_smid+sp500
 TKR,Timken Company (The) Common Stock,Industrials,nasdaq_smid
 TLN,Talen Energy Corporation Common Stock,Utilities,nasdaq_smid
-TLRY,Tilray Brands Inc. Common Stock ,Health Care,nasdaq_smid
 TLS,Telos Corporation Common Stock,Technology,nasdaq_smid
+TLWR,Talawar Tx Inc. Common stock,Health Care,nasdaq_smid
 TMDX,"TransMedics Group, Inc.",Health Care,nasdaq_smid+sp600
 TMO,Thermo Fisher Scientific,Health Care,sp500
 TMP,Tompkins Financial Corporation,Financials,nasdaq_smid+sp600
@@ -2415,7 +2379,6 @@ TVGN,Tevogen Inc. Common Stock,Health Care,nasdaq_smid
 TVTX,Travere Therapeutics Inc. Common Stock,Health Care,nasdaq_smid
 TW,Tradeweb Markets Inc. Class A Common Stock,Finance,nasdaq_smid
 TWFG,TWFG Inc. Class A Common Stock,Finance,nasdaq_smid
-TWI,Titan International Inc. (DE) Common Stock,Industrials,nasdaq_smid
 TWIN,Twin Disc Incorporated Common Stock,Industrials,nasdaq_smid
 TWLO,Twilio,Information Technology,nasdaq_smid+sp500
 TWST,Twist Bioscience Corporation Common Stock,Health Care,nasdaq_smid
@@ -2473,6 +2436,7 @@ USB,U.S. Bancorp,Financials,sp500
 USCB,USCB Financial Holdings Inc. Class A Common Stock,Finance,nasdaq_smid
 USFD,US Foods Holding Corp. Common Stock,Consumer Discretionary,nasdaq_smid
 USLM,"United States Lime & Minerals, Inc.",Materials,nasdaq_smid+sp600
+USNA,USANA Health Sciences Inc. Common Stock,Health Care,nasdaq_smid
 USPH,"U.S. Physical Therapy, Inc.",Health Care,nasdaq_smid+sp600
 UTHR,United Therapeutics Corporation Common Stock,Health Care,nasdaq_smid
 UTI,Universal Technical Institute,Consumer Discretionary,nasdaq_smid+sp600
@@ -2521,6 +2485,7 @@ VMD,Viemed Healthcare Inc. Common Shares,Health Care,nasdaq_smid
 VMI,Valmont Industries Inc. Common Stock,Industrials,nasdaq_smid
 VMO,Invesco Municipal Opportunity Trust Common Stock,Finance,nasdaq_smid
 VMRK,Vivmark Residential,Real Estate,sp500
+VNDA,Vanda Pharmaceuticals Inc. Common Stock,Health Care,nasdaq_smid
 VNO,Vornado Realty Trust Common Stock,Real Estate,nasdaq_smid
 VNOM,Viper Energy Inc. Class A Common Stock,Energy,nasdaq_smid
 VNT,Vontier Corporation Common Stock ,Industrials,nasdaq_smid
@@ -2555,7 +2520,7 @@ VYLR,Vylor,Consumer Staples,nasdaq_smid+sp500
 VYX,NCR Voyix,Information Technology,nasdaq_smid+sp600
 VZ,Verizon,Communication Services,sp500
 W,Wayfair Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
-WAB,Wabtec,Industrials,sp500
+WAB,Wabtec,Industrials,nasdaq_smid+sp500
 WABC,Westamerica Bank,Financials,nasdaq_smid+sp600
 WAFD,"WaFd, Inc.",Financials,nasdaq_smid+sp600
 WAL,Western Alliance Bancorporation Common Stock (DE),Finance,nasdaq_smid
@@ -2635,7 +2600,6 @@ XE,X-Energy Inc. Class A Common Stock,Industrials,nasdaq_smid
 XEL,Xcel Energy,Utilities,sp500
 XERS,Xeris Biopharma Holdings Inc. Common Stock,Health Care,nasdaq_smid
 XFLT,XAI Floating Rate & Alternative Income Trust Common Shares of Beneficial Interest,Finance,nasdaq_smid
-XFOR,X4 Pharmaceuticals Inc. Common Stock,Health Care,nasdaq_smid
 XHR,"Xenia Hotels & Resorts, Inc.",Real Estate,nasdaq_smid+sp600
 XMAX,XMAX Inc. Common Stock,Technology,nasdaq_smid
 XMTR,Xometry Inc. Class A Common Stock,Consumer Discretionary,nasdaq_smid
