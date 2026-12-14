@@ -4,16 +4,13 @@
  "missing": [
   "ACA"
  ],
- "backfilled": 10,
+ "backfilled": 5,
  "backfill_failed": [],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 58812,
+ "new_rows": 53269,
  "validate_errors": [],
- "universe_errors": [
-  "r2000: StopIteration: ",
-  "rmid: StopIteration: "
- ],
+ "universe_errors": [],
  "universe_sources": {
   "nasdaq_smid": 1530,
   "nasdaq_smid+sp600": 571,
@@ -21,13 +18,13 @@
   "sp500": 243,
   "sp600": 32
  },
- "as_of": "2026-12-11",
+ "as_of": "2026-12-14",
  "universe": 2615,
  "core": 59,
  "screen_rows": 2981,
- "store_rows": 2179557,
+ "store_rows": 2182219,
  "store_tickers": 2996,
  "store_from": "2023-11-10",
- "seconds": 248,
+ "seconds": 181,
  "missing_count": 1
 }
