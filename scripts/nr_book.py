@@ -1,4 +1,4 @@
-"""뉴 REV ③ 실행·장부 엔진 (v1, 2026-12-07).
+"""뉴 REV ③ 실행·장부 엔진 (v1, 2026-12-07 · nr-v1.4 비중 규칙 2026-12-16).
 
 진실은 ③ 매매 기록(체결)뿐이다. 보유·현금·평가는 매번 체결 기록에서 다시 계산한다.
   - 실제 모드: '입금' 행(메모에 '가상'이 없는 것)이 하나라도 있으면. 사용자가 체결을 입력한다.
@@ -12,6 +12,11 @@
         ③ 수익 ≥ 2R 이면서 30일 추정치 정체(≤0) → 한 번 절반 익절.   (손절 폭은 결과에 거의 영향 없음 · 예민한 근거 소멸은 오히려 손해 — 시험)
         ④ (nr-v1.2) 한 종목이 계좌의 15%를 넘으면 12%로 줄임 — 시험에서 한 종목이 계좌의 49%까지 커진 일(SNDK)이 있어 추가.
   SPY 리밸런스: 목표와 차이가 계좌의 3% 넘을 때만. 원금 대비 −10%↓면 REV 신규 중단.
+  비중(nr-v1.4, 2026-12-16): 신규 금액 = 한 자리 × ① 신규 배수 × 섹터 배수 × 실적 배수
+    섹터 배수 = ② '섹터 분류'(① 판정) 현 대장·차기 대장 1.3 · 차기 후퇴 0.7 · 그 외 1.0
+    실적 배수 = ② 실적일까지 7일 이내면 0.5(발표 갭 위험 줄이기)
+    시험(2013~2026 주간, 투입량 맞춤 비교): 섹터 가중 연 +0.3%p·샤프 +0.01(잡음 수준), 실적 축소 영향 0 — 우위 근거는 약하고
+    ③이 ①·②의 판단을 비중에 반영하도록 넣은 규칙. 분할 진입은 'REV를 덜 담는 것'과 같은 효과뿐이라 꺼 둠(PYR).
 
 사용: python3 -I nr_book.py BOOK_JSON RANK_JSON(② DB SQL 결과 또는 nr_rank 결과) MARKET_JSON DATA_DIR STORE_DIR OUT_JSON [원금원]
 BOOK_JSON = {"fills":[...], "holdings":[...], "orders":[...], "balance":[...]}  (각 DB SQL 결과 results)
@@ -27,6 +32,12 @@ HOLI = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2
 bday = lambda d, n: pd.bdate_range(d, periods=n + 12, freq="C", holidays=HOLI)[n].date().isoformat()
 SLOTS, MAX_N, MAX_NEW, COOL, CASH_BUF, REB_BAND, LIMIT_DAYS = 6, 8, 2, 10, 0.02, 0.03, 5
 CAP_W, CAP_TO = 0.15, 0.12   # nr-v1.2: 종목당 비중 상한 15% → 넘으면 12%로 줄임
+# nr-v1.4(2026-12-16): 비중 규칙 — ① 섹터 분류로 종목 간 배분, 분할 진입(+1R 확인 후 나머지), 실적 발표 전 축소
+SEC_W = {"현 대장": 1.3, "차기 대장": 1.3, "차기 후퇴": 0.7}   # ② '섹터 분류'(① 판정) → 목표 비중 배수
+PYR = False                # 분할 진입(절반 → +1R 확인 후 나머지). 시험에서 'REV를 덜 담는 것'과 같은 효과뿐이라 끔(켜려면 True)
+EARN_ENTRY, EARN_ADD = 7, 3   # 실적일까지 7일 이내 신규 진입은 절반 더 줄임 · 3일 이내엔 추가 매수 미룸
+ADD_CAP = 0.12             # 추가 매수 뒤 종목 비중이 이 값을 넘지 않게
+V14_FROM = "2026-12-17"    # 이 날짜 이후 처음 산 종목만 분할 진입 대상(그 전 보유분은 이미 한 자리 다 채움)
 
 import re
 UNMD = lambda s: re.sub(r'\\([\\`*_{}\[\]()#+\-.!|~<>])', r'\1', s) if isinstance(s, str) else s   # Notion view 조회의 마크다운 이스케이프 되돌리기
@@ -128,7 +139,8 @@ for f in fills:
         if k == "매수":
             p["cost"] += q * px + fee; p["q"] += q; cash -= q * px + fee
             if p["q"] - q <= 1e-9:
-                p["first"] = f.get("date:체결일:start")
+                p["first"] = f.get("date:체결일:start"); p["nbuy"] = 0; p["px0"] = px
+            p["nbuy"] = p.get("nbuy", 0) + 1
         else:
             avg = p["cost"] / p["q"] if p["q"] > 0 else 0
             p["cost"] -= avg * q; p["q"] -= q; cash += q * px - fee
@@ -169,6 +181,18 @@ if first_dep:
 if ret_krw <= -10:
     mult = 0.0
 
+# ---------- 비중 도우미(nr-v1.4) ----------
+def earn_within(rr, days):
+    """② 실적일이 오늘부터 days일 안이면 그 날까지 남은 일수, 아니면 None"""
+    e = (rr.get("date:실적일:start") or "")[:10]
+    if not e:
+        return None
+    n = (pd.Timestamp(e) - pd.Timestamp(D)).days
+    return n if 0 <= n <= days else None
+
+def sec_w(rr):
+    return SEC_W.get(rr.get("섹터 분류") or "-", 1.0)
+
 # ---------- 신호 ----------
 signals, orders = {}, []
 rev_hold = [t for t in pos if t != "SPY"]
@@ -179,9 +203,10 @@ for t in rev_hold:
     stp = m.get("stop_pct") or (rank_rows.get(t, {}).get("손절폭(%)") or 15.0)
     pk = max(m.get("peak", entry), c or entry)
     ret = (c / entry - 1) * 100 if c else 0
-    stop_px = entry * (1 - stp / 100)
-    if (pk / entry - 1) * 100 >= stp:
-        stop_px = max(stop_px, entry)
+    base = p.get("px0") if p.get("nbuy", 1) >= 2 and (p["first"] or "") >= V14_FROM else entry   # 분할 진입 뒤에도 손절은 첫 매수가 기준
+    stop_px = base * (1 - stp / 100)
+    if (pk / base - 1) * 100 >= stp:
+        stop_px = max(stop_px, base)
     rr = rank_rows.get(t, {})
     st, fl = rr.get("상태", "⚫ 제외"), rr.get("주의", [])
     sig, why, q = "유지", "", 0.0
@@ -195,8 +220,11 @@ for t in rev_hold:
         sig, why, q = "비중 축소", f"계좌의 {val[t] / E * 100:.0f}% > 상한 {CAP_W * 100:.0f}% → {CAP_TO * 100:.0f}%로", (val[t] - CAP_TO * E) / c
     elif st == "🟡 탈락 경고":
         why = f"② 탈락 경고 {rr.get('탈락 경고', '')} — 추가 매수 없음"
+    added = not PYR or (p["first"] or "") < V14_FROM or p.get("nbuy", 1) >= 2   # 매매 기록 기준(매수 2번 이상 = 채움 끝)
     signals[t] = dict(sig=sig, why=why, stop_px=stop_px, peak=pk, stop_pct=stp, ret=ret, entry=entry,
-                      partial=bool(m.get("partial")) or sig == "절반 익절", since=p["first"])
+                      partial=bool(m.get("partial")) or sig == "절반 익절", since=p["first"], added=added,
+                      can_add=(sig == "유지" and not added and c and (c / base - 1) * 100 >= stp and st in ("🟢 TOP5", "🔵 후보")
+                               and "추격 주의" not in fl and not earn_within(rr, EARN_ADD)))
     if q > 0:
         orders.append(dict(t=t, side="매도", q=q, lim=None, why=f"{sig}: {why}"))
 
@@ -214,21 +242,39 @@ if n_after < 5:
                    key=lambda x: x[1].get("순위") or 99)
     fill = {t for t, _ in extra}
     cands += extra
+# 분할 진입 2/2: +1R 확인된 보유 종목을 목표 비중까지 채움(신규보다 먼저 — 이미 맞은 종목)
+for t in rev_hold:
+    s = signals[t]
+    if mult <= 0 or not s.get("can_add") or t in pending:
+        continue
+    rr, c = rank_rows.get(t, {}), price(t)
+    tgt = slot * mult * sec_w(rr)
+    amt = min(tgt - pos[t]["cost"], room, ADD_CAP * E - val[t])
+    if not c or amt < slot * 0.1:
+        continue
+    orders.append(dict(t=t, side="매수", q=round(amt / c, 6), lim=None,
+                       why=f"분할 2/2: +1R 확인(수익 {s['ret']:+.1f}%) · 목표 {tgt / E * 100:.1f}%까지(섹터 {rr.get('섹터 분류') or '-'} ×{sec_w(rr)})"))
+    s["added"] = True; room -= amt
 new_n = 0
 for t, p in cands:
-    if mult <= 0 or new_n >= MAX_NEW or n_after >= MAX_N or room < slot * 0.5:
+    if mult <= 0 or new_n >= MAX_NEW or n_after >= MAX_N or room < slot * (0.25 if PYR else 0.5):
         break
     if t in pos or t in pending or (last_sell.get(t) and (pd.Timestamp(D) - pd.Timestamp(last_sell[t])).days < COOL):
         continue
     c = price(t)
     if not c:
         continue
-    amt = min(slot * mult, room)
+    # 목표 = 한 자리 × ① 신규 배수 × 섹터 배수 · 진입 = 목표 × (분할이면 ½) × (실적 7일 이내면 ½)
+    sw, ed = sec_w(p), earn_within(p, EARN_ENTRY)
+    amt = min(slot * mult * sw * (0.5 if PYR else 1) * (0.5 if ed is not None else 1), room)
     atr = float(sc.loc[t, "atr20_pct"]) if t in sc.index and not pd.isna(sc.loc[t, "atr20_pct"]) else 3.0
     lim = round(c * (1 - 0.5 * atr / 100), 2) if p.get("매수 판단") == "⏳ 눌림 대기" else None
+    size_why = " · ".join(x for x in [f"섹터 {p.get('섹터 분류')} ×{sw}" if sw != 1 else "",
+                                      "분할 1/2" if PYR else "", f"실적 D-{ed} ×0.5" if ed is not None else ""] if x)
     orders.append(dict(t=t, side="매수", q=round(amt / (lim or c), 6), lim=lim,
                        why=(f"② {p.get('상태')} {p.get('순위')}위 · 🪑 빈자리 채움(REV 5종목 미만·주의 없음)" if t in fill
-                            else f"② {p.get('상태')} {p.get('순위')}위 · {p.get('매수 판단')}") + f" · 손절폭 {p.get('손절폭(%)')}%"))
+                            else f"② {p.get('상태')} {p.get('순위')}위 · {p.get('매수 판단')}") + f" · 손절폭 {p.get('손절폭(%)')}%"
+                           + (f" · 비중 {amt / E * 100:.1f}%({size_why})" if size_why else "")))
     room -= amt; new_n += 1; n_after += 1
 
 # SPY 코어: 계좌 − REV(주문 반영) − 현금 2%, 최소 core_share
