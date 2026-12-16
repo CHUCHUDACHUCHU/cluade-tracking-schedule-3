@@ -1,4 +1,4 @@
-"""뉴 REV ③ 실행·장부 엔진 (v1, 2026-12-07 · nr-v1.4 비중 규칙 2026-12-16).
+"""뉴 REV ③ 실행·장부 엔진 (v1, 2026-12-07 · nr-v1.4 비중 · nr-v1.5 보유 조정 2026-12-16).
 
 진실은 ③ 매매 기록(체결)뿐이다. 보유·현금·평가는 매번 체결 기록에서 다시 계산한다.
   - 실제 모드: '입금' 행(메모에 '가상'이 없는 것)이 하나라도 있으면. 사용자가 체결을 입력한다.
@@ -17,6 +17,10 @@
     실적 배수 = ② 실적일까지 7일 이내면 0.5(발표 갭 위험 줄이기)
     시험(2013~2026 주간, 투입량 맞춤 비교): 섹터 가중 연 +0.3%p·샤프 +0.01(잡음 수준), 실적 축소 영향 0 — 우위 근거는 약하고
     ③이 ①·②의 판단을 비중에 반영하도록 넣은 규칙. 분할 진입은 'REV를 덜 담는 것'과 같은 효과뿐이라 꺼 둠(PYR).
+  보유 조정(nr-v1.5, 2026-12-16): 보유 종목 섹터가 차기 후퇴(배수 0.7)로 바뀌고 보유분 > 한 자리×0.7×1.25 → 한 자리×0.7까지 매도.
+    시험(같은 투입량 대비): 수익 비슷, 최대낙폭 약 1.5%p 개선, 샤프 +0.02, 조정 연 15회.
+    시험에서 손해라 넣지 않은 것: 섹터 양방향 조정(대장 되면 더 삼 — 조정 연 100회, 이득 없음),
+    국면 악화 시 보유 REV 비례 축소(2020~22 연 −2.7%p — 바닥에서 팔고 반등을 놓침).
 
 사용: python3 -I nr_book.py BOOK_JSON RANK_JSON(② DB SQL 결과 또는 nr_rank 결과) MARKET_JSON DATA_DIR STORE_DIR OUT_JSON [원금원]
 BOOK_JSON = {"fills":[...], "holdings":[...], "orders":[...], "balance":[...]}  (각 DB SQL 결과 results)
@@ -38,6 +42,9 @@ PYR = False                # 분할 진입(절반 → +1R 확인 후 나머지).
 EARN_ENTRY, EARN_ADD = 7, 3   # 실적일까지 7일 이내 신규 진입은 절반 더 줄임 · 3일 이내엔 추가 매수 미룸
 ADD_CAP = 0.12             # 추가 매수 뒤 종목 비중이 이 값을 넘지 않게
 V14_FROM = "2026-12-17"    # 이 날짜 이후 처음 산 종목만 분할 진입 대상(그 전 보유분은 이미 한 자리 다 채움)
+# nr-v1.5(2026-12-16): 보유 종목도 섹터 강등에 대응 — ② '섹터 분류'가 차기 후퇴(배수<1)로 바뀌면
+#   보유분이 '한 자리 × 배수'보다 25% 넘게 크면 그 값까지 줄임(25% 띠: 판정이 오가도 매일 사고팔지 않게)
+SEC_HOLD, SEC_BAND = True, 0.25
 
 import re
 UNMD = lambda s: re.sub(r'\\([\\`*_{}\[\]()#+\-.!|~<>])', r'\1', s) if isinstance(s, str) else s   # Notion view 조회의 마크다운 이스케이프 되돌리기
@@ -194,6 +201,7 @@ def sec_w(rr):
     return SEC_W.get(rr.get("섹터 분류") or "-", 1.0)
 
 # ---------- 신호 ----------
+slot_hold = E * (1 - core) / SLOTS   # 보유 종목 비중 조정 기준 한 자리(오늘 ① 코어 비중 기준)
 signals, orders = {}, []
 rev_hold = [t for t in pos if t != "SPY"]
 for t in rev_hold:
@@ -218,6 +226,10 @@ for t in rev_hold:
         sig, why, q = "절반 익절", f"+{ret:.1f}% ≥ 2R({2 * stp:.0f}%) · 추정치 정체", p["q"] / 2
     elif c and E > 0 and val.get(t, 0.0) > CAP_W * E:
         sig, why, q = "비중 축소", f"계좌의 {val[t] / E * 100:.0f}% > 상한 {CAP_W * 100:.0f}% → {CAP_TO * 100:.0f}%로", (val[t] - CAP_TO * E) / c
+    elif SEC_HOLD and c and sec_w(rr) < 1 and val.get(t, 0.0) > slot_hold * sec_w(rr) * (1 + SEC_BAND):
+        tv = slot_hold * sec_w(rr)
+        sig, why, q = "비중 축소", (f"① 섹터 {rr.get('섹터 분류')}로 강등 → 한 자리×{sec_w(rr)} = {tv / E * 100:.1f}%로"
+                                 f"(현재 {val[t] / E * 100:.1f}%)"), (val[t] - tv) / c
     elif st == "🟡 탈락 경고":
         why = f"② 탈락 경고 {rr.get('탈락 경고', '')} — 추가 매수 없음"
     added = not PYR or (p["first"] or "") < V14_FROM or p.get("nbuy", 1) >= 2   # 매매 기록 기준(매수 2번 이상 = 채움 끝)
