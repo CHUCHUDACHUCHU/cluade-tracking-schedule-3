@@ -1,8 +1,9 @@
 {
  "requested": 2674,
- "received": 2673,
+ "received": 2672,
  "missing": [
-  "ACA"
+  "ACA",
+  "ITGR"
  ],
  "backfilled": 5,
  "backfill_failed": [],
@@ -18,13 +19,13 @@
   "sp500": 243,
   "sp600": 32
  },
- "as_of": "2026-12-15",
+ "as_of": "2026-12-16",
  "universe": 2615,
  "core": 59,
  "screen_rows": 2981,
- "store_rows": 2184879,
+ "store_rows": 2187542,
  "store_tickers": 2996,
  "store_from": "2023-11-10",
- "seconds": 144,
- "missing_count": 1
+ "seconds": 151,
+ "missing_count": 2
 }
