@@ -1,15 +1,16 @@
 {
  "requested": 2674,
- "received": 2672,
+ "received": 2671,
  "missing": [
   "ACA",
-  "ITGR"
+  "ITGR",
+  "PCRX"
  ],
  "backfilled": 5,
  "backfill_failed": [],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 55929,
+ "new_rows": 55909,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -19,13 +20,13 @@
   "sp500": 243,
   "sp600": 32
  },
- "as_of": "2026-12-17",
+ "as_of": "2026-12-18",
  "universe": 2615,
  "core": 59,
  "screen_rows": 2981,
- "store_rows": 2190205,
+ "store_rows": 2192867,
  "store_tickers": 2996,
  "store_from": "2023-11-10",
- "seconds": 236,
- "missing_count": 2
+ "seconds": 155,
+ "missing_count": 3
 }
