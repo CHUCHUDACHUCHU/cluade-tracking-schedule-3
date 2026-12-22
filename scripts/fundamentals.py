@@ -321,6 +321,60 @@ def estimates_and_ratings(t, out, got, full=False):
 
 
 # ---------------- 누적 분기로 성장률 다시 계산 ----------------
+def _has(v) -> bool:
+    return v is not None and not (not isinstance(v, (list, dict)) and pd.isna(v))
+
+
+CORE = ("mcap", "eps_1y_chg_30d_pct")   # ② 대상 판정에 꼭 필요한 칸(시총·내년 EPS 추정치 변화)
+META = ("ticker", "fetched", "tier", "last_full", "fetch_kind", "fund_fields_ok")
+
+
+def settle(prev: dict | None, row: dict, light: bool, today: date) -> tuple[dict, bool]:
+    """받은 값을 직전 값과 합쳐 저장할 행을 정한다. 반환: (행, 직전 값을 이어 썼는지).
+    Yahoo가 가끔 '빈 껍데기' 응답을 준다(2026-12-14·16·21 대형주 20% 안팎). 그때 직전 정상 값을 빈 값으로 덮어쓰면
+    ②가 멀쩡한 종목을 '데이터 제외'로 탈락시키고 ③이 판다. → 직전에 있던 핵심 칸이 이번에 비면 직전 값을 유지하고,
+    fetched도 직전 날짜 그대로 둔다(7일 넘으면 '데이터 오래됨', 21일 넘으면 ② 대상 제외가 정상 작동)."""
+    prev = prev or {}
+    carried = any(_has(prev.get(k)) and not _has(row.get(k)) for k in CORE)
+    out = dict(row)
+    if light or carried:
+        out = {**{k: v for k, v in prev.items() if _has(v)}, **{k: v for k, v in row.items() if _has(v)}}
+    if light:
+        out["fetch_kind"] = "light"
+        out["fund_fields_ok"] = prev.get("fund_fields_ok") if row.get("fund_fields_ok") else ""
+    else:
+        out["last_full"] = today.isoformat()
+    out["fetched"] = today.isoformat()
+    if carried:
+        out["fetched"] = prev.get("fetched")
+        for k in ("last_full", "fund_fields_ok", "fetch_kind"):   # 전체 갱신을 한 것으로 치지 않음 → 다음 실행에서 다시 받음
+            out[k] = prev.get(k)
+        if not row.get("fund_fields_ok"):
+            out["fund_fields_ok"] = ""   # 아무것도 못 받았으면 전처럼 '실패'로 처리(기존 행 유지)
+    return out, carried
+
+
+def heal(old: pd.DataFrame, hist: pd.DataFrame, today: date, days: int = 21) -> tuple[pd.DataFrame, int]:
+    """이미 빈 값으로 덮인 행을 fund_history의 마지막 정상 행으로 되살린다(최근 days일 안에 받은 것만)."""
+    if old.empty or hist.empty or not set(CORE) <= set(old.columns) or not set(CORE) <= set(hist.columns):
+        return old, 0
+    bad = old[old[CORE[0]].isna() | old[CORE[1]].isna()]
+    h = hist[hist["ticker"].isin(bad["ticker"]) & hist[CORE[0]].notna() & hist[CORE[1]].notna()]
+    h = h[h["fetched"].astype(str) >= (today - timedelta(days=days)).isoformat()]
+    good = {r["ticker"]: r for r in h.sort_values("fetched").to_dict("records")}
+    if not good:
+        return old, 0
+    rows = []
+    for r in old.to_dict("records"):
+        g = good.get(r["ticker"])
+        if g is not None:
+            r = {**{k: v for k, v in g.items() if _has(v)}, **{k: v for k, v in r.items() if _has(v)}}
+            for k in META[1:]:
+                r[k] = g.get(k)
+        rows.append(r)
+    return pd.DataFrame(rows).reindex(columns=old.columns.union(hist.columns, sort=False)), len(good)
+
+
 def recompute_growth(df: pd.DataFrame, fins: pd.DataFrame) -> pd.DataFrame:
     """Yahoo는 분기 실적을 5개만 줘서 '직전 분기 전년 대비'(6개 필요)가 비는 경우가 많다.
     지금까지 쌓은 financials.parquet의 분기를 합쳐 다시 계산한다(분기가 쌓일수록 채워짐)."""
@@ -415,6 +469,9 @@ def main():
     old = pd.read_parquet(fp) if fp.exists() else pd.DataFrame()
     hist = pd.read_parquet(hp) if hp.exists() else pd.DataFrame()
     fins = pd.read_parquet(fnp) if fnp.exists() else pd.DataFrame()
+    old, healed = heal(old, hist, today)
+    if healed:
+        log(f"빈 값으로 덮인 종목 {healed}개를 직전 정상 값으로 복구")
     prices = pd.read_parquet(st / "ohlcv.parquet", columns=["date", "ticker", "close"]) if (st / "ohlcv.parquet").exists() else None
     pg = dict(tuple(prices.groupby("ticker"))) if prices is not None else {}
 
@@ -423,6 +480,7 @@ def main():
     log(f"대상: A(매일) {len(A)}개, B(순환 대기) {len(B)}개, 예산 {args.budget_min}분")
 
     new_rows, new_fin, done, failed, rl = [], [], [], [], 0
+    carried_t = []   # 빈 응답이라 직전 값을 이어 쓴 종목
     stopped = None
     for tier, lst in (("A", A), ("B", B)):
         for tk in lst:
@@ -439,14 +497,7 @@ def main():
             try:
                 row, fr = fetch_one(tk, pg.get(tk), light=light)
                 rl = 0
-                if light:
-                    light_ok = bool(row.get("fund_fields_ok"))
-                    row = {**{k: v for k, v in prev.items() if not (isinstance(v, float) and math.isnan(v)) and v is not None},
-                           **{k: v for k, v in row.items() if v is not None}}
-                    row["fetch_kind"] = "light"
-                    row["fund_fields_ok"] = prev.get("fund_fields_ok") if light_ok else ""
-                else:
-                    row["last_full"] = today.isoformat()
+                row, carried = settle(prev, row, light, today)
             except RateLimited as e:
                 rl += 1
                 warn(f"레이트 리밋 {rl}/{RL_STOP} ({tk}): {e}")
@@ -461,7 +512,9 @@ def main():
                 failed.append(tk)
                 continue
             if row.get("fund_fields_ok"):
-                row.update(fetched=today.isoformat(), tier=tier)
+                row["tier"] = tier
+                if carried:
+                    carried_t.append(tk)
                 new_rows.append(row)
                 new_fin += fr
                 done.append(tk)
@@ -520,11 +573,12 @@ def main():
     covered = int(latest["ticker"].nunique()) if not latest.empty else 0
     stat = {"date": today.isoformat(), "A": len(A), "B_waiting": len(B), "fetched": len(done),
             "fetched_A": sum(1 for r in new_rows if r["tier"] == "A"), "failed": len(failed), "failed_sample": failed[:30],
+            "carried": len(carried_t), "carried_sample": carried_t[:30], "healed": healed,
             "stopped": stopped, "coverage": covered, "universe": int(len(sidx)),
             "coverage_pct": round(covered / max(1, len(sidx)) * 100, 1), "save_errors": errs,
             "minutes": round((time.time() - t0) / 60, 1)}
     (DATA / "fund_log.json").write_text(json.dumps(stat, ensure_ascii=False, indent=1), encoding="utf-8")
-    log(f"펀더멘털: 받음 {len(done)}(A {stat['fetched_A']}) / 실패 {len(failed)} / 누적 {covered}종목({stat['coverage_pct']}%) "
+    log(f"펀더멘털: 받음 {len(done)}(A {stat['fetched_A']}) / 실패 {len(failed)} / 빈 응답(직전 값 유지) {len(carried_t)} / 누적 {covered}종목({stat['coverage_pct']}%) "
         f"/ 중단: {stopped or '없음'} / {stat['minutes']}분")
     if errs:
         sys.exit(2)

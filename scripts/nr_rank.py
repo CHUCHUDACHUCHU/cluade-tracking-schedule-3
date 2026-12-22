@@ -1,5 +1,7 @@
 """뉴 REV ② 종목 엔진 (v1, 2026-12-07) — 후보 15 · TOP5 · 하루 만에 뒤집히지 않는 상태 관리.
 
+nr-v1.6(2026-12-22): 데이터가 비어서(시총·추정치·애널리스트 수 없음, 오래된 데이터) 대상에서 빠진 후보는 바로 🔴 탈락시키지 않고
+  최대 3일(MISS_DAYS) 상태·순위 카운터를 그대로 둔다('데이터 대기 n/3', 신규 매수는 안 함). 데이터가 있는데 조건을 벗어난 경우는 전과 같이 바로 탈락.
 nr-v1.3(2026-12-10): 매수 판단 '🪑 빈자리 후보' 추가 — 🔵 후보 중 8위 안·주의 없음(③이 REV 5종목 미만일 때 빈자리 채움으로 사는 종목).
   그동안 TOP5가 아닌 종목은 모두 '👀 관찰'로 표시돼 ③ 주문과 말이 어긋났음. 매수 대상 규칙 자체는 그대로.
 nr-v1.2(2026-12-08): 대상 시총 20억→100억 달러↑, 애널리스트 3→10명↑ (2013~2026 주간 시험: 수익 비슷·위험 대비 수익↑·매매 −25%·하위 위험 감소).
@@ -34,10 +36,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import themes_of, SECTORS  # noqa: E402
 
 ROWS, DATA, STORE, MKT, OUT = sys.argv[1:6]
-VERSION = "nr-v1.3"
+VERSION = "nr-v1.6"
 MCAP_MIN_B, N_ANALYST_MIN = 10, 10   # nr-v1.2: 대상 시총(십억 달러)·애널리스트 수 하한
 N_LIST, N_TOP, IN_RANK, OUT_RANK, OUT_DAYS = 15, 5, 12, 30, 5
 CAP_LIST, CAP_TOP = 4, 2   # 한 섹터 최대: 후보 15 안 4개, TOP5 안 2개
+MISS_DAYS = 3   # nr-v1.6: 데이터가 빈 후보를 탈락시키기 전에 기다리는 날 수
 TOP_IN, TOP_FILL, TOP_OUT_RANK, TOP_OUT_DAYS = 5, 8, 10, 3
 
 import re
@@ -149,12 +152,29 @@ def hard(t):
     return None
 
 
+def data_missing(t):
+    """조건을 벗어난 것이 아니라 데이터 자체가 없는지"""
+    if t in U.index:
+        return False
+    if t not in scx.index:
+        return True
+    r = scx.loc[t]
+    return bool(any(not nz(r.get(c)) for c in ("close", "mcap_b", "n_analysts", "eps_1y_chg_30d_pct", "fund_age"))
+                or r.fund_age > 21 or str(r.get("stale")) == "True")
+
+
 new = {}   # t -> dict(st, m, why)
 # ---------- 기존 추적 종목 ----------
 for t, p in prev.items():
     st, m = p["st"], dict(p["m"])
     if st == "⚫ 제외":
         continue
+    if st in ACTIVE and data_missing(t) and m.get("miss", 0) < MISS_DAYS:   # nr-v1.6: 상태·카운터 그대로 두고 기다림
+        m["miss"] = m.get("miss", 0) + 1
+        m["d"], m["y"] = D, {"st": st, "m": {k: v for k, v in p["m"].items() if k not in ("y",)}}
+        new[t] = dict(st=st, m=m, why=f"데이터 대기 {m['miss']}/{MISS_DAYS}일(값이 비어 직전 상태 유지)", prev=st)
+        continue
+    m.pop("miss", None)
     rk = int(U.loc[t, "rank"]) if t in U.index else 9999
     m["S"] = float(U.loc[t, "S"]) if t in U.index else m.get("S")
     m["hist"] = (m.get("hist", []) + [m["S"]])[-6:]
@@ -247,7 +267,7 @@ def flags_of(t):
         fl.append("섹터 후퇴")
     if nz(spy_rs21.get(str(r.sector_etf))) and spy_rs21[str(r.sector_etf)] > 3:
         fl.append("추격 주의")
-    if nz(r.fund_age) and r.fund_age > 7:
+    if (nz(r.fund_age) and r.fund_age > 7) or data_missing(t):
         fl.append("데이터 오래됨")
     if r.close < r.sma50:
         fl.append("50일선 아래")
@@ -346,6 +366,9 @@ if entr and not boot:
     L.append("새로 진입 대기: " + ", ".join(entr[:8]))
 if warn:
     L.append("탈락 경고: " + ", ".join(f"{t}({new[t]['m']['out']}/{OUT_DAYS})" for t in warn))
+hold_d = [f"{t}({v['m']['miss']}/{MISS_DAYS}일)" for t, v in new.items() if v["m"].get("miss") and v["st"] in ACTIVE]
+if hold_d:
+    L.append("데이터 대기(탈락 보류): " + ", ".join(hold_d))
 if red:
     L.append("탈락: " + "; ".join(f"{t} — {new[t]['why']}" for t in red))
 if boot:
