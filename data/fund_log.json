@@ -1,9 +1,9 @@
 {
- "date": "2026-12-24",
- "A": 178,
- "B_waiting": 2772,
- "fetched": 462,
- "fetched_A": 178,
+ "date": "2026-12-25",
+ "A": 175,
+ "B_waiting": 2775,
+ "fetched": 426,
+ "fetched_A": 175,
  "failed": 21,
  "failed_sample": [
   "DMLP",
@@ -52,5 +52,5 @@
  "universe": 2981,
  "coverage_pct": 98.7,
  "save_errors": [],
- "minutes": 30.1
+ "minutes": 30.0
 }
