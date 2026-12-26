@@ -1,29 +1,32 @@
 {
- "requested": 2672,
- "received": 2670,
+ "requested": 2666,
+ "received": 2665,
  "missing": [
-  "ITGR",
-  "PCRX"
+  "ITGR"
  ],
- "backfilled": 4,
+ "backfilled": 3,
  "backfill_failed": [],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 55872,
+ "new_rows": 57290,
  "validate_errors": [],
- "universe_errors": [],
+ "universe_errors": [
+  "r2000: StopIteration: ",
+  "rmid: StopIteration: ",
+  "nasdaq_smid: TimeoutError: The read operation timed out"
+ ],
  "universe_sources": {
-  "nasdaq_smid": 1527,
+  "nasdaq_smid": 1521,
   "sp600": 603,
   "sp500": 503
  },
  "as_of": "2026-12-24",
- "universe": 2613,
+ "universe": 2607,
  "core": 59,
- "screen_rows": 2981,
- "store_rows": 2203517,
- "store_tickers": 2996,
+ "screen_rows": 2983,
+ "store_rows": 2205023,
+ "store_tickers": 2998,
  "store_from": "2023-11-10",
- "seconds": 231,
- "missing_count": 2
+ "seconds": 288,
+ "missing_count": 1
 }
