@@ -1,14 +1,15 @@
 {
  "requested": 2666,
- "received": 2665,
+ "received": 2664,
  "missing": [
+  "DV",
   "ITGR"
  ],
  "backfilled": 1,
  "backfill_failed": [],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 55827,
+ "new_rows": 53159,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -16,13 +17,13 @@
   "sp600": 603,
   "sp500": 503
  },
- "as_of": "2026-12-24",
+ "as_of": "2026-12-28",
  "universe": 2607,
  "core": 59,
  "screen_rows": 2983,
- "store_rows": 2205024,
+ "store_rows": 2207675,
  "store_tickers": 2998,
  "store_from": "2023-11-10",
- "seconds": 216,
- "missing_count": 1
+ "seconds": 147,
+ "missing_count": 2
 }
