@@ -1,5 +1,5 @@
 {
- "date": "2026-12-28",
+ "date": "2026-12-29",
  "A": 175,
  "B_waiting": 2777,
  "fetched": 427,
@@ -28,7 +28,7 @@
   "ASA",
   "NANO"
  ],
- "carried": 147,
+ "carried": 78,
  "carried_sample": [
   "STRL",
   "ANET",
@@ -56,10 +56,10 @@
   "RPD",
   "S",
   "XERS",
+  "BAH",
   "RBLX",
-  "CARS",
   "TENB",
-  "LIFE"
+  "CARS"
  ],
  "healed": 0,
  "stopped": "시간 예산",
