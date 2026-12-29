@@ -5,7 +5,7 @@
 출력(market.json)
   regime      시장 성격: 상승 추세 / 상승 중 흔들림 / 박스권 / 하락 추세 (+ 근거)
   thermo      위험 온도: 약세장 / 공포 / 회복 / 과열 / 순환 / 보통 (core_v6 온도계와 같은 정의)
-  core_share  SPY 코어 비중(계좌 대비): 보통·공포·회복 0.30 · 과열·순환 0.40 · 약세장 또는 SPY<200일선 0.50
+  core_share  SPY 코어 비중(계좌 대비, 공격 프로필): 보통·공포·회복 0.15 · 과열·순환 0.25 · 약세장 또는 SPY<200일선 0.35
   buy_mult    REV 신규 매수 배수: 약세장 0.5 · 과열·순환 0.75 · 그 외 1.0
   sectors     21개 섹터 ETF 지표 + 분류(현 대장 / 차기 대장 / 차기 후퇴 / 의외 / -)
   tilt        섹터 분류 → ② 점수 가감(차기 대장 +3 · 현 대장 +1 · 의외 +1 · 차기 후퇴 −3)
@@ -95,7 +95,8 @@ if "QQQ" in PX.columns and PX["QQQ"].notna().sum() >= 200:
     lead = "기술·성장주가 이끄는 장" if qqq_rs63 > 2 else ("넓게 퍼진 장(나스닥100 상대 약세)" if qqq_rs63 < -2 else "SPY와 비슷")
     regime_why += f" · 참고: QQQ(나스닥100) 200일선 대비 {qqq_vs200:+.1f}%, 63일 SPY 대비 {qqq_rs63:+.1f}%p — {lead}"
 
-core = 0.50 if (thermo == "약세장" or spy_vs200 < 0) else (0.40 if thermo in ("과열", "순환") else 0.30)
+# 공격 프로필(2026-12-29): SPY 코어 하한을 낮춰 REV 비중↑ (하락·약세장엔 35%로 방어 유지)
+core = 0.35 if (thermo == "약세장" or spy_vs200 < 0) else (0.25 if thermo in ("과열", "순환") else 0.15)
 mult = 0.5 if thermo == "약세장" else (0.75 if thermo in ("과열", "순환") else 1.0)
 
 # ---------- 섹터 ----------

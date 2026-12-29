@@ -34,8 +34,9 @@ PRINCIPAL = float(sys.argv[7]) if len(sys.argv) > 7 else 1_600_000
 HOLI = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
         "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24"]   # NYSE 휴장일(주문 유효 기한 계산용)
 bday = lambda d, n: pd.bdate_range(d, periods=n + 12, freq="C", holidays=HOLI)[n].date().isoformat()
-SLOTS, MAX_N, MAX_NEW, COOL, CASH_BUF, REB_BAND, LIMIT_DAYS = 6, 8, 2, 10, 0.02, 0.03, 5
-CAP_W, CAP_TO = 0.15, 0.12   # nr-v1.2: 종목당 비중 상한 15% → 넘으면 12%로 줄임
+SLOTS, MAX_N, MAX_NEW, COOL, CASH_BUF, REB_BAND, LIMIT_DAYS = 5, 6, 3, 10, 0.02, 0.03, 5   # 공격(2026-12-29): 슬롯 6→5·최대 8→6·신규 2→3
+CAP_W, CAP_TO = 0.20, 0.18   # 공격: 종목당 비중 상한 20% → 넘으면 18%로 줄임
+ROT_RANK, ROT_DAYS = 15, 3   # 교체 매도: ② 순위가 ROT_RANK위 밖에서 ROT_DAYS일 연속이면 손절선 전이라도 상위 종목으로 교체
 # nr-v1.4(2026-12-16): 비중 규칙 — ① 섹터 분류로 종목 간 배분, 분할 진입(+1R 확인 후 나머지), 실적 발표 전 축소
 SEC_W = {"현 대장": 1.3, "차기 대장": 1.3, "차기 후퇴": 0.7}   # ② '섹터 분류'(① 판정) → 목표 비중 배수
 PYR = False                # 분할 진입(절반 → +1R 확인 후 나머지). 시험에서 'REV를 덜 담는 것'과 같은 효과뿐이라 끔(켜려면 True)
@@ -223,15 +224,22 @@ for t in rev_hold:
     ret = (c / entry - 1) * 100 if c else 0
     base = p.get("px0") if p.get("nbuy", 1) >= 2 and (p["first"] or "") >= V14_FROM else entry   # 분할 진입 뒤에도 손절은 첫 매수가 기준
     stop_px = base * (1 - stp / 100)
-    if (pk / base - 1) * 100 >= stp:
+    gain_pk = (pk / base - 1) * 100            # 고점 기준 최대 수익(%)
+    if gain_pk >= stp:                          # +1R: 손절선을 최소 본전까지 올림
         stop_px = max(stop_px, base)
+    if gain_pk >= 2 * stp:                       # +2R 이상: 고점 대비 이익의 절반을 지키며 따라 올림(트레일링 = 꺾이면 큰 결정수익 실현)
+        stop_px = max(stop_px, base * (1 + gain_pk * 0.5 / 100))
     rr = rank_rows.get(t, {})
     st, fl = rr.get("상태", "⚫ 제외"), rr.get("주의", [])
+    rank_now = num(rr.get("순위")) or 999
+    rk_out = (m.get("rk_out", 0) + 1) if rank_now > ROT_RANK else 0   # ② 순위가 ROT_RANK위 밖인 연속 일수
     sig, why, q = "유지", "", 0.0
     if c and c <= stop_px:
         sig, why, q = "전량 매도", f"손절선 {stop_px:.2f} 이탈(수익 {ret:+.1f}%)", p["q"]
     elif st in ("🔴 탈락", "⚫ 제외"):
         sig, why, q = "전량 매도", f"② {st}: {rr.get('한 줄 판단', '')[:60]}", p["q"]
+    elif rk_out >= ROT_DAYS:
+        sig, why, q = "교체 매도", f"교체: ② 순위 {int(rank_now)}위(>{ROT_RANK}위 {rk_out}일 연속) → 상위 종목으로", p["q"]
     elif not m.get("partial") and ret >= 2 * stp and "추정치 정체" in fl:
         sig, why, q = "절반 익절", f"+{ret:.1f}% ≥ 2R({2 * stp:.0f}%) · 추정치 정체", p["q"] / 2
     elif c and E > 0 and val.get(t, 0.0) > CAP_W * E:
@@ -243,7 +251,7 @@ for t in rev_hold:
     elif st == "🟡 탈락 경고":
         why = f"② 탈락 경고 {rr.get('탈락 경고', '')} — 추가 매수 없음"
     added = not PYR or (p["first"] or "") < V14_FROM or p.get("nbuy", 1) >= 2   # 매매 기록 기준(매수 2번 이상 = 채움 끝)
-    signals[t] = dict(sig=sig, why=why, stop_px=stop_px, peak=pk, stop_pct=stp, ret=ret, entry=entry,
+    signals[t] = dict(sig=sig, why=why, stop_px=stop_px, peak=pk, stop_pct=stp, ret=ret, entry=entry, rk_out=rk_out,
                       partial=bool(m.get("partial")) or sig == "절반 익절", since=p["first"], added=added,
                       can_add=(sig == "유지" and not added and c and (c / base - 1) * 100 >= stp and st in ("🟢 TOP5", "🔵 후보")
                                and "추격 주의" not in fl and not earn_within(rr, EARN_ADD)))
@@ -252,7 +260,7 @@ for t in rev_hold:
 
 # 매수
 rev_val_after = sum(val[t] for t in rev_hold) - sum(o_["q"] * price(o_["t"]) for o_ in orders)
-n_after = len(rev_hold) - sum(1 for o_ in orders if signals[o_["t"]]["sig"] == "전량 매도")
+n_after = len(rev_hold) - sum(1 for o_ in orders if signals[o_["t"]]["sig"] in ("전량 매도", "교체 매도"))
 slot = E * (1 - core) / SLOTS
 room = E * (1 - core) - rev_val_after
 pending = {od.get("티커") for od in bk.get("orders", []) if od.get("상태") == "대기" and od.get("주문") == "매수"}
@@ -290,7 +298,9 @@ for t, p in cands:
     sw, ed = sec_w(p), earn_within(p, EARN_ENTRY)
     amt = min(slot * mult * sw * (0.5 if PYR else 1) * (0.5 if ed is not None else 1), room)
     atr = float(sc.loc[t, "atr20_pct"]) if t in sc.index and not pd.isna(sc.loc[t, "atr20_pct"]) else 3.0
-    lim = round(c * (1 - 0.5 * atr / 100), 2) if p.get("매수 판단") == "⏳ 눌림 대기" else None
+    # 공격(2026-12-29): 기본 시장가로 바로 채움 · 과열/추격 주의 종목만 눌림 지정가(꼭대기 추격 방지)
+    chase = ("과열" in (p.get("주의") or [])) or ("추격 주의" in (p.get("주의") or []))
+    lim = round(c * (1 - 0.5 * atr / 100), 2) if chase else None
     size_why = " · ".join(x for x in [f"섹터 {p.get('섹터 분류')} ×{sw}" if sw != 1 else "",
                                       "분할 1/2" if PYR else "", f"실적 D-{ed} ×0.5" if ed is not None else ""] if x)
     orders.append(dict(t=t, side="매수", q=round(amt / (lim or c), 6), lim=lim,
@@ -354,7 +364,7 @@ for t, p in pos.items():
              "date:편입일:start": p["first"], "date:편입일:is_datetime": 0,
              "보유일": (pd.Timestamp(D) - pd.Timestamp(p["first"])).days if p["first"] else None,
              "누적 실현손익(USD)": r2(realized_cum.get(t, 0.0)),   # 이 종목에서 지금까지 매도로 확정한 손익
-             "엔진 메모": json.dumps({"stop_pct": s.get("stop_pct"), "peak": s.get("peak"), "partial": s.get("partial")}, ensure_ascii=False) if t != "SPY" else "{}"}
+             "엔진 메모": json.dumps({"stop_pct": s.get("stop_pct"), "peak": s.get("peak"), "partial": s.get("partial"), "rk_out": s.get("rk_out", 0)}, ensure_ascii=False) if t != "SPY" else "{}"}
     put(t, props)
 for title, r in hrows.items():   # 다 판 종목 → 구분 '정리'
     t = r.get("티커")
