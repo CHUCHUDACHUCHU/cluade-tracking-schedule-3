@@ -130,6 +130,7 @@ for od in bk.get("orders", []):
 # ---------- 체결 기록 → 보유·현금 ----------
 pos, cash, dep_krw, first_dep = {}, 0.0, 0.0, None
 last_sell = {}
+realized_cum, realized_total = {}, 0.0   # 종목별 누적 실현손익(USD) · 전체 실현손익(USD)
 for f in fills:
     k, t = f.get("구분"), f.get("티커")
     if k == "입금":
@@ -150,6 +151,12 @@ for f in fills:
             p["nbuy"] = p.get("nbuy", 0) + 1
         else:
             avg = p["cost"] / p["q"] if p["q"] > 0 else 0
+            rpnl = (px - avg) * q - fee          # 이번 매도의 확정(실현)손익 — 평균단가 기준
+            f["실현손익(USD)"] = round(rpnl, 2)
+            f["실현손익(원)"] = round(rpnl * (num(f.get("적용 환율")) or FX), 0)
+            f["실현수익률(%)"] = round((px / avg - 1) * 100, 2) if avg else 0
+            realized_cum[t] = realized_cum.get(t, 0.0) + rpnl
+            realized_total += rpnl
             p["cost"] -= avg * q; p["q"] -= q; cash += q * px - fee
             last_sell[t] = f.get("date:체결일:start")
     elif k == "배당":
@@ -178,6 +185,9 @@ spy_since = spy_since_usd = None
 dep_usd = sum((num(f.get("체결가(USD)")) or num(f.get("금액(원)")) / (num(f.get("적용 환율")) or FX)) * (1 if f.get("구분") == "입금" else -1)
               for f in fills if f.get("구분") in ("입금", "출금"))
 ret_usd = (E / dep_usd - 1) * 100 if dep_usd else 0
+unreal = sum(val[t] - pos[t]["cost"] for t in pos)   # 미실현 평가손익(USD) = 보유 시가 − 남은 원가
+fx_gain_krw = dep_usd * FX - dep_krw                  # 환차손익(원): 원금을 지금 환율로 보면 생기는 차이
+#   원화 총손익 = 평가손익(원) + 실현손익(원) + 환차손익(원)  [평가·실현은 현재 환율로 환산]
 if first_dep:
     s = o[(o.ticker == "SPY") & (o.date >= first_dep)].sort_values("date")
     if len(s) >= 1:
@@ -343,16 +353,20 @@ for t, p in pos.items():
              "부분익절": "__YES__" if s.get("partial") else "__NO__",
              "date:편입일:start": p["first"], "date:편입일:is_datetime": 0,
              "보유일": (pd.Timestamp(D) - pd.Timestamp(p["first"])).days if p["first"] else None,
+             "누적 실현손익(USD)": r2(realized_cum.get(t, 0.0)),   # 이 종목에서 지금까지 매도로 확정한 손익
              "엔진 메모": json.dumps({"stop_pct": s.get("stop_pct"), "peak": s.get("peak"), "partial": s.get("partial")}, ensure_ascii=False) if t != "SPY" else "{}"}
     put(t, props)
 for title, r in hrows.items():   # 다 판 종목 → 구분 '정리'
     t = r.get("티커")
     if r.get("구분") in ("코어", "REV") and t not in pos:
         h_updates.append({"page_id": pid(r["url"]), "properties": {**base, "구분": "정리", "수량": 0, "평가(USD)": 0, "평가(원)": 0, "비중(%)": 0,
-                                                                   "신호": "정리 완료", "신호 이유": f"{last_sell.get(t, D)} 매도 체결"}})
+                                                                   "누적 실현손익(USD)": r2(realized_cum.get(t, 0.0)),
+                                                                   "신호": "정리 완료", "신호 이유": f"{last_sell.get(t, D)} 매도 체결 · 누적 실현 {realized_cum.get(t, 0.0):+.2f}달러"}})
 rev_sum = sum(val[t] for t in rev_hold)
 put("📊 계좌 총계", {**base, "구분": "요약", "평가(USD)": r2(E), "평가(원)": r2(E * FX, 0), "수익률(%)": r2(ret_krw), "비중(%)": 100,
-                   "신호 이유": f"{mode} 모드 · 투입 {dep_krw:,.0f}원 · SPY 코어 {val.get('SPY', 0) / E * 100:.0f}% · REV {rev_sum / E * 100:.0f}% · 현금 {cash / E * 100:.0f}% · 최고 대비 {dd:+.1f}%"})
+                   "누적 실현손익(USD)": r2(realized_total),
+                   "신호 이유": (f"{mode} 모드 · 투입 {dep_krw:,.0f}원 · SPY 코어 {val.get('SPY', 0) / E * 100:.0f}% · REV {rev_sum / E * 100:.0f}% · 현금 {cash / E * 100:.0f}% · 최고 대비 {dd:+.1f}%"
+                               f" · 손익(원): 평가 {unreal * FX:+,.0f} / 실현 {realized_total * FX:+,.0f} / 환차 {fx_gain_krw:+,.0f}")})
 put("💵 현금", {**base, "구분": "요약", "평가(USD)": r2(cash), "평가(원)": r2(cash * FX, 0), "비중(%)": r2(cash / E * 100, 1),
               "신호 이유": "주문 체결 전 남은 달러(가상 모드는 다음 개장 체결 가정)"})
 
@@ -360,6 +374,8 @@ bal_row = {"기록": f"{MD} 잔고", **base, "총평가(원)": r2(E * FX, 0), "�
            "수익률(%)": r2(ret_krw), "SPY 같은 기간(%)": r2(spy_since), "코어 비중(%)": r2(val.get("SPY", 0) / E * 100, 1),
            "REV 비중(%)": r2(rev_sum / E * 100, 1), "현금 비중(%)": r2(cash / E * 100, 1), "최고 대비(%)": r2(dd), "환율": FX,
            "종목 수": len(rev_hold), "모드": mode,
+           "평가손익(원)": r2(unreal * FX, 0), "실현손익(원)": r2(realized_total * FX, 0), "환차손익(원)": r2(fx_gain_krw, 0),
+           "평가손익(USD)": r2(unreal), "실현손익(USD)": r2(realized_total),
            "메모": f"① {mk['regime']} · {mk['thermo']} · 코어 최소 {core * 100:.0f}% · 신규 배수 {mult}"}
 bal_update = next(({"page_id": pid(r["url"]), "properties": {k: v for k, v in bal_row.items() if k != "기록"}}
                    for r in bal if r.get("date:기준일:start") == D), None)
@@ -368,6 +384,7 @@ bal_update = next(({"page_id": pid(r["url"]), "properties": {k: v for k, v in ba
 L = [f"[뉴 REV ③] {D} ({mode}) 총 {E * FX:,.0f}원 · 수익 {ret_krw:+.2f}%" + (f" vs SPY(S&P500 지수) {spy_since:+.2f}%" if spy_since is not None else "")
      + f" · 최고 대비 {dd:+.1f}%",
      f"달러 기준: 계좌 {ret_usd:+.2f}%" + (f" vs SPY {spy_since_usd:+.2f}%" if spy_since_usd is not None else "") + f" · 환율 {FX:,.2f}",
+     f"손익 구성(원): 평가 {unreal * FX:+,.0f} · 실현 {realized_total * FX:+,.0f} · 환차 {fx_gain_krw:+,.0f}",
      f"구성: SPY 코어 {val.get('SPY', 0) / E * 100:.0f}% · REV {len(rev_hold)}종목 {rev_sum / E * 100:.0f}% · 현금 {cash / E * 100:.0f}%  (① {mk['thermo']}, 코어 최소 {core * 100:.0f}%)"]
 for t in sorted(rev_hold, key=lambda t: -signals[t]["ret"]):
     s = signals[t]
