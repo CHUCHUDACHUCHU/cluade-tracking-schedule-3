@@ -1,29 +1,29 @@
 {
- "requested": 2672,
- "received": 2670,
+ "requested": 2666,
+ "received": 2664,
  "missing": [
-  "ITGR",
-  "PCRX"
+  "DV",
+  "ITGR"
  ],
- "backfilled": 4,
+ "backfilled": 1,
  "backfill_failed": [],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 53244,
+ "new_rows": 53159,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
-  "nasdaq_smid": 1527,
+  "nasdaq_smid": 1521,
   "sp600": 603,
   "sp500": 503
  },
- "as_of": "2026-12-21",
- "universe": 2613,
+ "as_of": "2026-12-28",
+ "universe": 2607,
  "core": 59,
- "screen_rows": 2981,
- "store_rows": 2195529,
- "store_tickers": 2996,
+ "screen_rows": 2983,
+ "store_rows": 2207675,
+ "store_tickers": 2998,
  "store_from": "2023-11-10",
- "seconds": 181,
+ "seconds": 147,
  "missing_count": 2
 }
