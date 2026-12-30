@@ -264,6 +264,17 @@ n_after = len(rev_hold) - sum(1 for o_ in orders if signals[o_["t"]]["sig"] in (
 slot = E * (1 - core) / SLOTS
 room = E * (1 - core) - rev_val_after
 pending = {od.get("티커") for od in bk.get("orders", []) if od.get("상태") == "대기" and od.get("주문") == "매수"}
+# 아직 안 끝난 매수 주문(대기)은 이미 쓴 돈·찬 자리로 본다
+done = {x["page_id"] for x in order_updates}
+open_buys = [od for od in bk.get("orders", []) if od.get("상태") == "대기" and od.get("주문") == "매수" and pid(od["url"]) not in done]
+amt_of = lambda od: num(od.get("수량")) * num(od.get("지정가(USD)") or price(od.get("티커")))
+held_back = sum(amt_of(od) for od in open_buys) * 1.0025
+rev_held_back = sum(amt_of(od) for od in open_buys if od.get("티커") != "SPY")
+room -= rev_held_back
+n_after += len({od.get("티커") for od in open_buys if od.get("티커") != "SPY" and od.get("티커") not in pos})
+# 쓸 수 있는 돈 = 현금 + 오늘 매도 + 코어 최소를 넘는 SPY − 대기 매수
+budget = (cash + sum(o_["q"] * price(o_["t"]) for o_ in orders if o_["side"] == "매도")
+          + max(0.0, val.get("SPY", 0.0) - E * core) - held_back - E * CASH_BUF)
 cands = sorted([(t, p) for t, p in rank_rows.items() if p.get("상태") == "🟢 TOP5" and p.get("매수 판단") in ("✅ 매수 가능", "⏳ 눌림 대기")],
                key=lambda x: x[1].get("순위") or 99)
 fill = set()   # 빈자리 채움(🔵 후보 8위 안·주의 없음) — ② '🪑 빈자리 후보'와 같은 조건
@@ -279,15 +290,15 @@ for t in rev_hold:
         continue
     rr, c = rank_rows.get(t, {}), price(t)
     tgt = slot * mult * sec_w(rr)
-    amt = min(tgt - pos[t]["cost"], room, ADD_CAP * E - val[t])
+    amt = min(tgt - pos[t]["cost"], room, budget, ADD_CAP * E - val[t])
     if not c or amt < slot * 0.1:
         continue
     orders.append(dict(t=t, side="매수", q=round(amt / c, 6), lim=None,
                        why=f"분할 2/2: +1R 확인(수익 {s['ret']:+.1f}%) · 목표 {tgt / E * 100:.1f}%까지(섹터 {rr.get('섹터 분류') or '-'} ×{sec_w(rr)})"))
-    s["added"] = True; room -= amt
+    s["added"] = True; room -= amt; budget -= amt * 1.0025
 new_n = 0
 for t, p in cands:
-    if mult <= 0 or new_n >= MAX_NEW or n_after >= MAX_N or room < slot * (0.25 if PYR else 0.5):
+    if mult <= 0 or new_n >= MAX_NEW or n_after >= MAX_N or min(room, budget) < slot * (0.25 if PYR else 0.5):
         break
     if t in pos or t in pending or (last_sell.get(t) and (pd.Timestamp(D) - pd.Timestamp(last_sell[t])).days < COOL):
         continue
@@ -296,7 +307,7 @@ for t, p in cands:
         continue
     # 목표 = 한 자리 × ① 신규 배수 × 섹터 배수 · 진입 = 목표 × (분할이면 ½) × (실적 7일 이내면 ½)
     sw, ed = sec_w(p), earn_within(p, EARN_ENTRY)
-    amt = min(slot * mult * sw * (0.5 if PYR else 1) * (0.5 if ed is not None else 1), room)
+    amt = min(slot * mult * sw * (0.5 if PYR else 1) * (0.5 if ed is not None else 1), room, budget / 1.0025)
     atr = float(sc.loc[t, "atr20_pct"]) if t in sc.index and not pd.isna(sc.loc[t, "atr20_pct"]) else 3.0
     # 공격(2026-12-29): 기본 시장가로 바로 채움 · 과열/추격 주의 종목만 눌림 지정가(꼭대기 추격 방지)
     chase = ("과열" in (p.get("주의") or [])) or ("추격 주의" in (p.get("주의") or []))
@@ -307,10 +318,10 @@ for t, p in cands:
                        why=(f"② {p.get('상태')} {p.get('순위')}위 · 🪑 빈자리 채움(REV 5종목 미만·주의 없음)" if t in fill
                             else f"② {p.get('상태')} {p.get('순위')}위 · {p.get('매수 판단')}") + f" · 손절폭 {p.get('손절폭(%)')}%"
                            + (f" · 비중 {amt / E * 100:.1f}%({size_why})" if size_why else "")))
-    room -= amt; new_n += 1; n_after += 1
+    room -= amt; budget -= amt * 1.0025; new_n += 1; n_after += 1
 
 # SPY 코어: 계좌 − REV(주문 반영) − 현금 2%, 최소 core_share
-rev_target = sum(val[t] for t in rev_hold) + sum((1 if x["side"] == "매수" else -1) * x["q"] * ((x["lim"] or price(x["t"])) or 0) for x in orders if x["t"] != "SPY")
+rev_target = sum(val[t] for t in rev_hold) + sum((1 if x["side"] == "매수" else -1) * x["q"] * ((x["lim"] or price(x["t"])) or 0) for x in orders if x["t"] != "SPY") + rev_held_back
 # REV 몫 예약: 보유+대기 매수 후보(TOP5 중 아직 안 산 것) 수만큼 자리를 남겨 SPY를 사고팔며 돌지 않게 함
 waiting = sum(1 for t, p in rank_rows.items() if p.get("상태") == "🟢 TOP5" and t not in pos and p.get("매수 판단") != "⚠️ 신규 금지")
 reserve = min(E * (1 - core), max(rev_target, slot * min(MAX_N, len(rev_hold) + waiting) * (1 if mult > 0 else 0)))
@@ -323,6 +334,16 @@ if not spy_pending and abs(spy_target - spy_now) > E * REB_BAND or (spy_now == 0
     d = spy_target - spy_now
     orders.insert(0, dict(t="SPY", side="매수" if d > 0 else "매도", q=round(abs(d) / spy_px, 6), lim=None,
                           why=f"코어 리밸런스: 목표 {spy_target / E * 100:.0f}%(① 최소 {core * 100:.0f}%) · 현재 {spy_now / E * 100:.0f}%"))
+# 리밸런스 띠(3%) 안이라 SPY를 안 팔았는데 돈이 모자라면, 모자란 만큼 SPY 매도
+usd = lambda x: x["q"] * (x["lim"] or price(x["t"]))
+short = (sum(usd(x) for x in orders if x["side"] == "매수") * 1.0025 + held_back
+         - cash - sum(usd(x) for x in orders if x["side"] == "매도") * 0.9975)
+if short > 0 and not spy_pending and spy_px:
+    q = min(short / (spy_px * 0.9975), pos.get("SPY", {}).get("q", 0.0) - sum(x["q"] for x in orders if x["t"] == "SPY" and x["side"] == "매도"))
+    if q > 1e-6:
+        o_ = next((x for x in orders if x["t"] == "SPY" and x["side"] == "매도"), None)
+        if o_: o_["q"] += q
+        else: orders.insert(0, dict(t="SPY", side="매도", q=round(q, 6), lim=None, why="대기·신규 매수 대금 마련"))
 # 매도 먼저, 그다음 매수
 orders.sort(key=lambda x: 0 if x["side"] == "매도" else 1)
 # 같은 기준일 재실행(휴장일·데이터 미갱신): 이미 낸 주문이 대기 중이므로 새 주문을 내지 않음(SPY 중복 매수 방지)
