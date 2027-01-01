@@ -9,7 +9,7 @@
  "backfill_failed": [],
  "split_refetched": [],
  "intraday_filled": {},
- "new_rows": 58442,
+ "new_rows": 58444,
  "validate_errors": [],
  "universe_errors": [],
  "universe_sources": {
@@ -21,9 +21,9 @@
  "universe": 2607,
  "core": 59,
  "screen_rows": 2983,
- "store_rows": 2215650,
+ "store_rows": 2215653,
  "store_tickers": 2998,
  "store_from": "2023-11-10",
- "seconds": 187,
+ "seconds": 198,
  "missing_count": 2
 }
