@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at_utc": "2027-01-01T21:44:54Z",
+  "generated_at_utc": "2027-01-02T02:15:42Z",
   "as_of": "2026-12-31",
   "source": "Yahoo Finance via yfinance (close = 분할 반영·배당 미반영, adj_close = 배당까지 반영)",
   "missing_today": [],

@@ -1,10 +1,10 @@
 {
- "date": "2027-01-01",
- "A": 173,
- "B_waiting": 2779,
- "fetched": 447,
- "fetched_A": 173,
- "failed": 21,
+ "date": "2027-01-02",
+ "A": 177,
+ "B_waiting": 2775,
+ "fetched": 456,
+ "fetched_A": 177,
+ "failed": 22,
  "failed_sample": [
   "DMLP",
   "ETB",
@@ -26,9 +26,10 @@
   "CIX",
   "TCI",
   "ASA",
-  "NANO"
+  "NANO",
+  "ACCV"
  ],
- "carried": 18,
+ "carried": 19,
  "carried_sample": [
   "SEDG",
   "AMPX",
@@ -47,7 +48,8 @@
   "OFRM",
   "SRTA",
   "TWST",
-  "VSAT"
+  "VSAT",
+  "USAR"
  ],
  "healed": 0,
  "stopped": "시간 예산",
@@ -55,5 +57,5 @@
  "universe": 2983,
  "coverage_pct": 98.7,
  "save_errors": [],
- "minutes": 30.1
+ "minutes": 30.0
 }
